@@ -1,0 +1,4 @@
+Barcode,Medicine Name,Generic Name,Brand Name,Manufacturer,Category,Pack Size,Rx,Batch No,Expiry Date,Qty,PTR,PTC,Supplier
+8901234500271,Allegra 120 Tablet,Fexofenadine Hydrochloride 120 mg,Allegra,Sanofi India Ltd,Anti-Allergic,Strip of 10 Tablets,true,AL12-2701,2028-06-30,45,192.00,240.00,Lucknow Pharma Distributors
+8901234500288,Becosules Capsule,Vitamin B-Complex Forte with Vitamin C,Becosules,Pfizer Ltd,Vitamins & Supplements,Strip of 20 Capsules,false,BC20-2702,2028-03-31,80,45.60,57.00,Gomti Medico Agencies
+8901234500295,Sinarest New Tablet,Paracetamol + Phenylephrine + Chlorpheniramine,Sinarest,Centaur Pharmaceuticals Pvt Ltd,Respiratory & Cold,Strip of 10 Tablets,false,SN10-2703,2027-11-30,60,56.00,70.00,Awadh Healthcare Supply

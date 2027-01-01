@@ -18,10 +18,10 @@
     "semantic_hash": "6d73634a678cf1e1c71930adf80bd1f0"
   },
   "README.md": {
-    "mtime": 1798789910.9072993,
-    "seen": 1798790105.0926468,
-    "ast_hash": "40339d14054e6a8f1f017cc4b77ca3cb",
-    "semantic_hash": "40339d14054e6a8f1f017cc4b77ca3cb"
+    "mtime": 1798796781.3803644,
+    "seen": 1798796995.5204859,
+    "ast_hash": "8e808e30c9c61fb8833edc19b487f03a",
+    "semantic_hash": ""
   },
   "docs/ARCHITECTURE_AND_DATA_MODEL.md": {
     "mtime": 1798790358.733254,
@@ -36,10 +36,10 @@
     "semantic_hash": "bbbdba5005301dd5fb6311ffb8d85b06"
   },
   "docs/DEPLOYMENT_AND_HANDOVER.md": {
-    "mtime": 1798789910.899649,
-    "seen": 1798790105.092652,
-    "ast_hash": "71d3bfa66900d7fb37a82ba646004447",
-    "semantic_hash": "71d3bfa66900d7fb37a82ba646004447"
+    "mtime": 1798796781.3267884,
+    "seen": 1798796995.5204968,
+    "ast_hash": "94b6e487b75d845d30a5d52083e43945",
+    "semantic_hash": ""
   },
   "docs/PROJECT_SPEC.md": {
     "mtime": 1798790358.7076569,
@@ -66,15 +66,15 @@
     "semantic_hash": ""
   },
   "firebase/seed/sample_data.json": {
-    "mtime": 1798791815.9770522,
-    "seen": 1798791913.548461,
-    "ast_hash": "08b6aa8d8eeec56c296f63e06a5e99a8",
+    "mtime": 1798800799.4770722,
+    "seen": 1798801136.025929,
+    "ast_hash": "826fa6e214b6a21d240afb6441e8b3ec",
     "semantic_hash": ""
   },
   "firebase/seed/seed_sample.mjs": {
-    "mtime": 1798791815.9903262,
-    "seen": 1798791913.548463,
-    "ast_hash": "3d54e9646a0a193d58cb14ae345405aa",
+    "mtime": 1798795953.1071002,
+    "seen": 1798795965.037236,
+    "ast_hash": "5dfb535593de5d4f7939a17a8c259d46",
     "semantic_hash": ""
   },
   "web/package.json": {
@@ -84,9 +84,9 @@
     "semantic_hash": ""
   },
   "web/src/cache.js": {
-    "mtime": 1798791737.5471575,
-    "seen": 1798791913.548465,
-    "ast_hash": "d0521811ac98abffc48d03f5b7da5ab3",
+    "mtime": 1798802122.9744728,
+    "seen": 1798802154.784354,
+    "ast_hash": "75feb070cb580d075f86b8b7e7c09911",
     "semantic_hash": ""
   },
   "web/src/firebase.js": {
@@ -102,15 +102,15 @@
     "semantic_hash": ""
   },
   "web/src/main.js": {
-    "mtime": 1798792049.2413077,
-    "seen": 1798792078.377642,
-    "ast_hash": "aeabc7692bf39245cdcd40f07d994e85",
+    "mtime": 1798802135.4443083,
+    "seen": 1798802154.784359,
+    "ast_hash": "052e6dc11bc0fa9b27162ef4c0c7acac",
     "semantic_hash": ""
   },
   "web/src/render.js": {
-    "mtime": 1798792049.2234712,
-    "seen": 1798792078.377644,
-    "ast_hash": "4f194549ec41205e3b35744091b0441f",
+    "mtime": 1798802123.0069513,
+    "seen": 1798802154.784362,
+    "ast_hash": "13dea6c96496551ed0b56df86fd5c821",
     "semantic_hash": ""
   },
   "web/src/search.js": {
@@ -120,9 +120,9 @@
     "semantic_hash": ""
   },
   "web/test/search.test.mjs": {
-    "mtime": 1798791831.9037144,
-    "seen": 1798791913.5484731,
-    "ast_hash": "5c84786c2021a37d95358828752a25f2",
+    "mtime": 1798802135.481382,
+    "seen": 1798802154.7843661,
+    "ast_hash": "93deaf563848e1a35f067c1a04a259e3",
     "semantic_hash": ""
   },
   "web/vite.config.js": {
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "web/index.html": {
-    "mtime": 1798792049.2106488,
-    "seen": 1798792078.3776839,
-    "ast_hash": "58b348737203e34c4500de26f2e65f47",
+    "mtime": 1798802457.442492,
+    "seen": 1798802462.966379,
+    "ast_hash": "33a65ce379d0db8548125a8394ad79e8",
     "semantic_hash": ""
   },
   "web/public/assets/favicon.svg": {
@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "firebase/seed/README.md": {
-    "mtime": 1798792066.680219,
-    "seen": 1798792078.377682,
-    "ast_hash": "8d83c013334c1a3a01bfc877179ddae5",
+    "mtime": 1798795953.2014337,
+    "seen": 1798795965.037266,
+    "ast_hash": "3afe040701b39a38c20b56444a1aa88a",
     "semantic_hash": ""
   },
   "admin/android/app/build.gradle.kts": {
@@ -669,6 +669,66 @@
     "mtime": 1784093155.082717,
     "seen": 1798792506.178271,
     "ast_hash": "301a7604d45b3e739efc881eb04896ea",
+    "semantic_hash": ""
+  },
+  "firebase/tests/firestore.rules.test.mjs": {
+    "mtime": 1798796781.2234502,
+    "seen": 1798796995.520461,
+    "ast_hash": "62c3a9d69aa73d2f6eecd4480981b9ca",
+    "semantic_hash": ""
+  },
+  "firebase/tests/package.json": {
+    "mtime": 1798796990.7451873,
+    "seen": 1798796995.520463,
+    "ast_hash": "45332bd2ca830e643a48c5708ac9a933",
+    "semantic_hash": ""
+  },
+  "web/src/motion.js": {
+    "mtime": 1798799981.0355427,
+    "seen": 1798800728.625366,
+    "ast_hash": "b5813c8f68ff995daa2c5eb2c0153628",
+    "semantic_hash": ""
+  },
+  "web/src/router.js": {
+    "mtime": 1798799981.0242755,
+    "seen": 1798800728.625368,
+    "ast_hash": "d0925050d5ee219741dab6151fcf42e5",
+    "semantic_hash": ""
+  },
+  "web/public/assets/gallery-coldchain.svg": {
+    "mtime": 1798800003.9789088,
+    "seen": 1798800728.625431,
+    "ast_hash": "5b09155a1f3eec3e9a1b80eda9977a0b",
+    "semantic_hash": ""
+  },
+  "web/public/assets/gallery-counter.svg": {
+    "mtime": 1798800003.9547439,
+    "seen": 1798800728.6254332,
+    "ast_hash": "011151a635b9cdb22ba7870c8c514b8f",
+    "semantic_hash": ""
+  },
+  "web/public/assets/gallery-shelves.svg": {
+    "mtime": 1798800003.9666162,
+    "seen": 1798800728.6254342,
+    "ast_hash": "e9eea10039646ba3f74d457a14d2a474",
+    "semantic_hash": ""
+  },
+  "web/public/assets/gallery-team.svg": {
+    "mtime": 1798800003.9923086,
+    "seen": 1798800728.6254349,
+    "ast_hash": "d4699e3f6a71ff3400f159e3948ff1e1",
+    "semantic_hash": ""
+  },
+  "web/public/assets/map-preview.svg": {
+    "mtime": 1798800004.007533,
+    "seen": 1798800728.625437,
+    "ast_hash": "d9241da8b672972987d9f728a09de4ee",
+    "semantic_hash": ""
+  },
+  "web/public/assets/store-hero.svg": {
+    "mtime": 1798800003.9428775,
+    "seen": 1798800728.62544,
+    "ast_hash": "d6b2a8f3bb4454839d7941c8ad58aa66",
     "semantic_hash": ""
   }
 }

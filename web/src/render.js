@@ -11,6 +11,8 @@ const FONT_PRESETS = {
   'humanist-sans': '"Segoe UI", system-ui, -apple-system, sans-serif'
 };
 
+const LOW_STOCK_THRESHOLD = 15;
+
 function createEl(tag, className, textContent) {
   const el = document.createElement(tag);
   if (className) el.className = className;
@@ -38,14 +40,25 @@ export function shouldShowPricing(config, snapshot) {
   return Boolean(config?.retailShowPricing);
 }
 
+function buildStockBadgeText(item) {
+  if (!item.inStock) return 'Out of Stock (0 units)';
+  if (item.qty <= LOW_STOCK_THRESHOLD) return `Few left: ${item.qty} units`;
+  return `In Stock: ${item.qty} units`;
+}
+
+function buildStockBadgeClass(item) {
+  if (!item.inStock) return 'badge badge-out-stock';
+  if (item.qty <= LOW_STOCK_THRESHOLD) return 'badge badge-low-stock';
+  return 'badge badge-in-stock';
+}
+
 /**
- * Applies white-label theme tokens and pharmacy/UP compliance details to the page.
+ * Applies white-label theme tokens and pharmacy/UP compliance details across all pages.
  */
 export function renderStoreConfig(config, snapshot, cacheMeta = {}) {
   const mode = config?.storeMode || snapshot?.storeMode || 'retail';
   const isHospital = mode === 'hospital';
 
-  // Apply dynamic white-label theme safely via CSS custom properties
   const root = document.documentElement;
   const primary = sanitizeCssColor(config?.theme?.primaryColor, '#0F766E');
   const accent = sanitizeCssColor(config?.theme?.accentColor, '#0284C7');
@@ -55,16 +68,23 @@ export function renderStoreConfig(config, snapshot, cacheMeta = {}) {
   root.style.setProperty('--brand-accent', accent);
   root.style.setProperty('--font-sans', fontStack);
 
-  const pharmacyName = config?.pharmacyName || 'Pharmacy Stock Portal';
+  const pharmacyName = config?.pharmacyName || 'Licensed Pharmacy';
   document.title = `${pharmacyName} — Medicine Stock & Compliance`;
 
   setText('pharmacy-name', pharmacyName);
-  setText('pharmacy-subtitle', config?.address || 'Browse-only medicine stock availability');
+  setText('pharmacy-subtitle', config?.address || 'Medicine stock & pharmacy information');
 
   const modeBadge = document.getElementById('store-mode-badge');
   if (modeBadge) {
     modeBadge.textContent = isHospital ? 'Hospital Pharmacy' : 'Retail Medical Store';
     modeBadge.hidden = false;
+  }
+
+  const heroEyebrow = document.getElementById('hero-eyebrow-text');
+  if (heroEyebrow) {
+    heroEyebrow.textContent = isHospital
+      ? 'Licensed Hospital Pharmacy • Uttar Pradesh'
+      : 'Licensed Pharmacy • Uttar Pradesh';
   }
 
   const logoImg = document.getElementById('store-logo');
@@ -81,8 +101,11 @@ export function renderStoreConfig(config, snapshot, cacheMeta = {}) {
   const bannerEl = document.getElementById('store-banner');
   const bannerTextEl = document.getElementById('store-banner-text');
   if (bannerEl && bannerTextEl) {
-    if (config?.bannerText && config.bannerText.trim()) {
-      bannerTextEl.textContent = config.bannerText.trim();
+    const cleanedBanner = String(config?.bannerText || '')
+      .trim()
+      .replace(/^browse-only\s+medicine\s+stock\s+portal\.?\s*/i, '');
+    if (cleanedBanner) {
+      bannerTextEl.textContent = cleanedBanner;
       bannerEl.hidden = false;
     } else {
       bannerEl.hidden = true;
@@ -91,6 +114,7 @@ export function renderStoreConfig(config, snapshot, cacheMeta = {}) {
 
   const updatedMs = snapshot?.updatedAtMs || config?.updatedAtMs || null;
   const formattedUpdated = formatTimestamp(updatedMs);
+
   const lastUpdatedEl = document.getElementById('last-updated-value');
   if (lastUpdatedEl) {
     lastUpdatedEl.textContent = formattedUpdated;
@@ -99,9 +123,13 @@ export function renderStoreConfig(config, snapshot, cacheMeta = {}) {
     }
   }
 
+  setText('hero-updated-date', formattedUpdated);
+  setText('med-page-updated', formattedUpdated);
+  setText('comp-last-updated', formattedUpdated);
+
   const cacheBadge = document.getElementById('cache-status-badge');
   if (cacheBadge) {
-    if (cacheMeta.source === 'cache') {
+    if (cacheMeta.source === 'cache' || cacheMeta.source === 'rate-limited') {
       cacheBadge.textContent = 'Offline-ready cache';
     } else if (cacheMeta.source === 'offline-cache') {
       cacheBadge.textContent = 'Cached (Offline)';
@@ -116,7 +144,7 @@ export function renderStoreConfig(config, snapshot, cacheMeta = {}) {
     if (isHospital) {
       disclosureNote.textContent = 'Hospital mode: showing manufacturer, brand, generic, PTR & PTC.';
     } else if (config?.retailShowPricing) {
-      disclosureNote.textContent = 'Retail mode: unit stock and reference PTR/PTC shown.';
+      disclosureNote.textContent = 'Retail mode: exact unit stock and reference PTR/PTC shown.';
     } else {
       disclosureNote.textContent = 'Retail mode: exact unit stock shown; pricing available at counter.';
     }
@@ -129,61 +157,162 @@ export function renderStoreConfig(config, snapshot, cacheMeta = {}) {
   setText('comp-form20', config?.form20Number);
   setText('comp-form21', config?.form21Number);
   setText('comp-address', config?.address);
-  setText('comp-phone', config?.phone);
-  setText('comp-email', config?.email);
 
-  const hoursRow = document.getElementById('comp-hours-row');
-  if (hoursRow) {
+  // About & Contact fields
+  setText('about-registered-name', config?.registeredName || pharmacyName);
+  if (config?.address) {
+    setText('about-subtitle', `Serving patients and families near ${config.address}.`);
+  }
+
+  const phone = config?.phone || 'Available at counter';
+  setText('home-step-phone', phone);
+  setText('contact-phone-display', phone);
+  setText('contact-phone', phone);
+  setText('contact-address', config?.address);
+  setText('contact-email', config?.email);
+  setText('contact-hours', config?.hours || 'Confirm store hours by phone');
+
+  const callCard = document.getElementById('contact-call-card');
+  if (callCard) {
+    const cleanPhone = String(config?.phone || '').replace(/[^+\d]/g, '');
+    callCard.href = cleanPhone ? `tel:${cleanPhone}` : '#contact';
+  }
+
+  const hoursChip = document.getElementById('comp-hours-chip');
+  if (hoursChip) {
     if (config?.hours && config.hours.trim()) {
       setText('comp-hours', config.hours.trim());
-      hoursRow.hidden = false;
+      hoursChip.hidden = false;
     } else {
-      hoursRow.hidden = true;
+      hoursChip.hidden = true;
     }
   }
 
   const pharmacist = config?.pharmacist || {};
-  setText('comp-pharmacist-name', pharmacist.name);
+  const pharmacistName = pharmacist.name || 'Registered Pharmacist';
+  setText('hero-pharmacist-name', pharmacistName);
+  setText('comp-pharmacist-name', pharmacistName);
   setText('comp-pharmacist-reg', pharmacist.registrationNumber);
+  setText('about-pharmacist-name', pharmacistName);
+  setText('about-pharmacist-reg', pharmacist.registrationNumber);
   setText(
     'comp-store-mode',
     isHospital
       ? 'Hospital / In-Patient Pharmacy (Full Disclosure)'
       : 'Retail Medical Store'
   );
-  setText('comp-last-updated', formattedUpdated);
 
-  const pharmacistPhoto = document.getElementById('pharmacist-photo');
-  if (pharmacistPhoto) {
-    pharmacistPhoto.src = sanitizeImageUrl(
-      pharmacist.photoUrlOrData,
-      '/assets/pharmacist-placeholder.svg'
-    );
-    pharmacistPhoto.alt = pharmacist.name
-      ? `Registered Pharmacist ${pharmacist.name}`
-      : 'Registered Pharmacist portrait';
-    pharmacistPhoto.onerror = () => {
-      if (!pharmacistPhoto.src.endsWith('/assets/pharmacist-placeholder.svg')) {
-        pharmacistPhoto.src = '/assets/pharmacist-placeholder.svg';
-      }
-    };
+  const safePhoto = sanitizeImageUrl(
+    pharmacist.photoUrlOrData,
+    '/assets/pharmacist-placeholder.svg'
+  );
+  const photoAlt = pharmacist.name
+    ? `Registered Pharmacist ${pharmacist.name}`
+    : 'Registered Pharmacist portrait';
+
+  for (const photoId of ['pharmacist-photo', 'about-pharmacist-photo']) {
+    const photoEl = document.getElementById(photoId);
+    if (photoEl) {
+      photoEl.src = safePhoto;
+      photoEl.alt = photoAlt;
+      photoEl.onerror = () => {
+        if (!photoEl.src.endsWith('/assets/pharmacist-placeholder.svg')) {
+          photoEl.src = '/assets/pharmacist-placeholder.svg';
+        }
+      };
+    }
   }
 
   setText(
     'return-policy-text',
     config?.returnPolicyText || 'Please enquire at the pharmacy counter regarding return eligibility.'
   );
-  setText('footer-store-line', `${config?.registeredName || pharmacyName} • ${config?.address || ''}`);
+
+  // Footer
+  setText('footer-store-name', pharmacyName);
+  setText('footer-store-line', config?.address || config?.registeredName || '');
+  setText('footer-phone-line', config?.phone || '');
+  setText('footer-licence-holder', config?.licenceHolderName);
+  setText('footer-form20', config?.form20Number);
+  setText('footer-form21', config?.form21Number);
   setText('footer-cache-hours', cacheMeta.ttlHours || config?.snapshotCacheHours || 24);
 }
 
 /**
- * Populates category dropdown options dynamically from loaded items.
+ * Populates quick search chips on the Home Hero from live catalog categories.
  */
+export function renderHomeQuickChips(categories, onQuickSelect) {
+  const wrap = document.getElementById('hero-quick-chips');
+  if (!wrap) return;
+
+  wrap.replaceChildren();
+  const topCats = categories.slice(0, 4);
+
+  for (const cat of topCats) {
+    const btn = createEl('button', 'chip-btn', cat);
+    btn.type = 'button';
+    btn.addEventListener('click', () => onQuickSelect({ category: cat, query: '' }));
+    wrap.appendChild(btn);
+  }
+
+  const allBtn = createEl('button', 'chip-btn', 'Browse all stock →');
+  allBtn.type = 'button';
+  allBtn.addEventListener('click', () => onQuickSelect({ category: '', query: '' }));
+  wrap.appendChild(allBtn);
+}
+
+/**
+ * Populates category dropdown and horizontal "Shop by category" cards with product counts.
+ */
+export function renderCategoryFilters(indexedItems, categories, selectedValue, onSelectCategory) {
+  const select = document.getElementById('category-filter');
+  if (select) {
+    select.replaceChildren();
+    const allOpt = document.createElement('option');
+    allOpt.value = '';
+    allOpt.textContent = 'All Categories';
+    select.appendChild(allOpt);
+
+    for (const cat of categories) {
+      const opt = document.createElement('option');
+      opt.value = cat;
+      opt.textContent = cat;
+      if (cat === selectedValue) opt.selected = true;
+      select.appendChild(opt);
+    }
+  }
+
+  const strip = document.getElementById('category-cards-strip');
+  if (!strip) return;
+
+  const counts = new Map();
+  for (const item of indexedItems) {
+    if (!item.category) continue;
+    counts.set(item.category, (counts.get(item.category) || 0) + 1);
+  }
+
+  strip.replaceChildren();
+
+  const buildTile = (label, count, value) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = value === selectedValue ? 'category-tile-btn active' : 'category-tile-btn';
+    btn.setAttribute('aria-pressed', String(value === selectedValue));
+    btn.appendChild(createEl('strong', null, label));
+    btn.appendChild(createEl('span', null, `${count} ${count === 1 ? 'product' : 'products'}`));
+    btn.addEventListener('click', () => onSelectCategory(value));
+    return btn;
+  };
+
+  strip.appendChild(buildTile('All products', indexedItems.length, ''));
+  for (const cat of categories) {
+    strip.appendChild(buildTile(cat, counts.get(cat) || 0, cat));
+  }
+}
+
 export function renderCategoryOptions(categories, selectedValue) {
   const select = document.getElementById('category-filter');
   if (!select) return;
-
   select.replaceChildren();
   const allOpt = document.createElement('option');
   allOpt.value = '';
@@ -209,43 +338,36 @@ function buildMedicineCard(item, { showPricing, isHospital, onOpenDetails }) {
   const article = document.createElement('article');
   article.className = item.inStock ? 'medicine-card' : 'medicine-card is-out-of-stock';
 
-  // Header region
   const header = document.createElement('header');
   header.className = 'med-card-header';
 
+  if (item.category) {
+    header.appendChild(createEl('span', 'med-cat-pill', item.category));
+  }
+
   const titleGroup = document.createElement('div');
-  const title = createEl('h3', 'med-name', item.name);
-  titleGroup.appendChild(title);
+  titleGroup.appendChild(createEl('h2', 'med-name', item.name));
 
   if (item.generic || isHospital) {
-    const genericLabel = item.generic || 'Generic not specified';
-    titleGroup.appendChild(createEl('p', 'med-generic', genericLabel));
+    titleGroup.appendChild(createEl('p', 'med-generic', item.generic || 'Generic not specified'));
   }
   header.appendChild(titleGroup);
 
   const badgeRow = document.createElement('div');
   badgeRow.className = 'badge-row';
 
-  // Stock badge: exact unit quantity always shown publicly
-  const stockBadge = createEl(
-    'span',
-    item.inStock ? 'badge badge-in-stock' : 'badge badge-out-stock',
-    item.inStock ? `In Stock: ${item.qty} units` : 'Out of Stock (0 units)'
+  badgeRow.appendChild(createEl('span', buildStockBadgeClass(item), buildStockBadgeText(item)));
+  badgeRow.appendChild(
+    createEl(
+      'span',
+      item.rx ? 'badge badge-rx' : 'badge badge-otc',
+      item.rx ? 'Rx / Prescription Required' : 'Non-Rx'
+    )
   );
-  badgeRow.appendChild(stockBadge);
-
-  if (item.rx) {
-    const rxBadge = createEl('span', 'badge badge-rx', 'Rx / Prescription Required');
-    badgeRow.appendChild(rxBadge);
-  } else {
-    const otcBadge = createEl('span', 'badge badge-otc', 'Non-Rx');
-    badgeRow.appendChild(otcBadge);
-  }
 
   header.appendChild(badgeRow);
   article.appendChild(header);
 
-  // Content region: metadata list
   const metaList = document.createElement('dl');
   metaList.className = 'med-meta';
 
@@ -261,7 +383,6 @@ function buildMedicineCard(item, { showPricing, isHospital, onOpenDetails }) {
   addMeta('Brand', item.brand, isHospital);
   addMeta('Manufacturer', item.manufacturer, isHospital);
   addMeta('Pack / Form', item.pack);
-  addMeta('Category', item.category);
 
   if (item.barcodes.length > 0) {
     addMeta('Barcode', item.barcodes[0]);
@@ -275,18 +396,14 @@ function buildMedicineCard(item, { showPricing, isHospital, onOpenDetails }) {
   article.appendChild(metaList);
 
   if (item.rx) {
-    const rxNote = createEl(
-      'p',
-      'med-rx-note',
-      'Counter Notice: Valid prescription required at billing counter.'
+    article.appendChild(
+      createEl('p', 'med-rx-note', 'Counter Notice: Valid prescription required at billing counter.')
     );
-    article.appendChild(rxNote);
   }
 
-  // Footer region
   const footer = document.createElement('footer');
   footer.className = 'med-card-footer';
-  const detailsBtn = createEl('button', 'btn-secondary btn-compact med-details-btn', 'View Full Details');
+  const detailsBtn = createEl('button', 'btn-secondary btn-compact med-details-btn', 'View details');
   detailsBtn.type = 'button';
   detailsBtn.setAttribute('aria-label', `View full details for ${item.name}`);
   detailsBtn.addEventListener('click', () => onOpenDetails(item));
@@ -297,18 +414,64 @@ function buildMedicineCard(item, { showPricing, isHospital, onOpenDetails }) {
   return li;
 }
 
+function buildMedicineTableRow(item, { showPricing, isHospital, onOpenDetails }) {
+  const tr = document.createElement('tr');
+
+  const nameCell = document.createElement('td');
+  const strongName = createEl('strong', null, item.name);
+  nameCell.appendChild(strongName);
+  if (item.generic || isHospital) {
+    nameCell.appendChild(createEl('div', 'med-generic', item.generic || '—'));
+  }
+  if (item.rx) {
+    const rxTag = createEl('span', 'badge badge-rx', 'Rx');
+    rxTag.style.marginTop = '0.25rem';
+    nameCell.appendChild(rxTag);
+  }
+  tr.appendChild(nameCell);
+
+  tr.appendChild(createEl('td', null, item.brand || '—'));
+  tr.appendChild(createEl('td', null, item.manufacturer || '—'));
+
+  const ptrCell = createEl('td', 'col-pricing', showPricing ? formatInr(item.ptr) : 'At counter');
+  ptrCell.hidden = !showPricing;
+  tr.appendChild(ptrCell);
+
+  const ptcCell = createEl('td', 'col-pricing', showPricing ? formatInr(item.ptc) : 'At counter');
+  ptcCell.hidden = !showPricing;
+  tr.appendChild(ptcCell);
+
+  const stockCell = document.createElement('td');
+  stockCell.appendChild(createEl('span', buildStockBadgeClass(item), buildStockBadgeText(item)));
+  tr.appendChild(stockCell);
+
+  const actionCell = document.createElement('td');
+  const btn = createEl('button', 'btn-secondary btn-compact', 'View');
+  btn.type = 'button';
+  btn.setAttribute('aria-label', `View full details for ${item.name}`);
+  btn.addEventListener('click', () => onOpenDetails(item));
+  actionCell.appendChild(btn);
+  tr.appendChild(actionCell);
+
+  return tr;
+}
+
 /**
- * Renders the filtered medicine list with pagination for smooth 2G/3G performance.
+ * Renders the filtered medicine list as either Cards or Hospital/Retail Table.
  */
 export function renderMedicineResults({
   items,
   totalCatalogCount,
   visibleLimit,
+  layoutMode = 'cards',
   config,
   snapshot,
   onOpenDetails
 }) {
   const listEl = document.getElementById('medicine-results');
+  const tableWrapEl = document.getElementById('medicine-table-wrap');
+  const tableBodyEl = document.getElementById('medicine-table-body');
+  const tableFootnote = document.getElementById('table-pricing-footnote');
   const skeletonEl = document.getElementById('loading-skeleton');
   const emptyEl = document.getElementById('empty-state');
   const summaryEl = document.getElementById('results-summary');
@@ -334,14 +497,37 @@ export function renderMedicineResults({
       listEl.replaceChildren();
       listEl.hidden = true;
     }
+    if (tableWrapEl) tableWrapEl.hidden = true;
+    if (tableBodyEl) tableBodyEl.replaceChildren();
     if (loadMoreWrap) loadMoreWrap.hidden = true;
     if (emptyEl) emptyEl.hidden = false;
     return;
   }
 
   if (emptyEl) emptyEl.hidden = true;
-  if (listEl) {
-    const slice = items.slice(0, visibleLimit);
+  const slice = items.slice(0, visibleLimit);
+
+  if (layoutMode === 'table' && tableWrapEl && tableBodyEl) {
+    if (listEl) listEl.hidden = true;
+
+    tableWrapEl.querySelectorAll('th.col-pricing').forEach((th) => {
+      th.hidden = !showPricing;
+    });
+    if (tableFootnote) {
+      tableFootnote.hidden = !showPricing;
+    }
+
+    const fragment = document.createDocumentFragment();
+    for (const item of slice) {
+      fragment.appendChild(
+        buildMedicineTableRow(item, { showPricing, isHospital, onOpenDetails })
+      );
+    }
+    tableBodyEl.replaceChildren(fragment);
+    tableWrapEl.hidden = false;
+  } else if (listEl) {
+    if (tableWrapEl) tableWrapEl.hidden = true;
+
     const fragment = document.createDocumentFragment();
     for (const item of slice) {
       fragment.appendChild(
@@ -373,13 +559,7 @@ export function openMedicineDialog(item, config, snapshot) {
   const badgesEl = document.getElementById('dialog-badges');
   if (badgesEl) {
     badgesEl.replaceChildren();
-    badgesEl.appendChild(
-      createEl(
-        'span',
-        item.inStock ? 'badge badge-in-stock' : 'badge badge-out-stock',
-        item.inStock ? `In Stock: ${item.qty} units` : 'Out of Stock (0 units)'
-      )
-    );
+    badgesEl.appendChild(createEl('span', buildStockBadgeClass(item), buildStockBadgeText(item)));
     badgesEl.appendChild(
       createEl(
         'span',
@@ -418,6 +598,7 @@ export function openMedicineDialog(item, config, snapshot) {
     }
   }
 
+  dialog.removeAttribute('data-closing');
   if (typeof dialog.showModal === 'function') {
     dialog.showModal();
   } else {

@@ -1,292 +1,988 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Search available medicines, exact unit stock quantities, prescription requirements, and pharmacy regulatory compliance details.">
+  <meta name="description"
+    content="Search available medicines, exact unit stock quantities, prescription requirements, and pharmacy regulatory compliance details.">
   <title>Medicine Stock &amp; Pharmacy Information</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/src/styles/main.css">
 </head>
-<body>
-  <a href="#medicine-search-input" class="skip-link visually-hidden">Skip to medicine search</a>
 
-  <header class="site-header">
+<body>
+  <!-- Initial Editorial Curtain Unveil (non-blocking, reduced-motion safe) -->
+  <div id="page-curtain" class="page-curtain" aria-hidden="true">
+    <div class="curtain-panel curtain-left"></div>
+    <div class="curtain-panel curtain-right"></div>
+    <div class="curtain-emblem">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="32" height="32" rx="10" fill="currentColor" opacity="0.14" />
+        <path d="M15 9h6v6h6v6h-6v6h-6v-6H9v-6h6V9z" fill="currentColor" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Architectural Grey Shapes Background Layer -->
+  <div class="grey-shapes-layer" aria-hidden="true">
+    <span class="grey-shape grey-shape-orb-1" data-parallax="0.08"></span>
+    <span class="grey-shape grey-shape-pill-1" data-parallax="-0.06"></span>
+    <span class="grey-shape grey-shape-arc-1" data-parallax="0.05"></span>
+    <span class="grey-shape grey-shape-cross-1" data-parallax="-0.04"></span>
+  </div>
+
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header id="site-header" class="site-header">
     <div class="container header-inner">
-      <div class="brand-block">
-        <img
-          id="store-logo"
-          class="store-logo"
-          src="/assets/logo-placeholder.svg"
-          alt=""
-          width="48"
-          height="48"
-          fetchpriority="high"
-        >
+      <a href="#home" class="brand-block" data-route-link="home">
+        <img id="store-logo" class="store-logo" src="/assets/logo-placeholder.svg" alt="" width="44" height="44"
+          fetchpriority="high">
         <div class="brand-text">
           <div class="brand-title-row">
-            <h1 id="pharmacy-name" class="pharmacy-name">Loading Pharmacy…</h1>
+            <span id="pharmacy-name" class="pharmacy-name">Licensed Pharmacy</span>
             <span id="store-mode-badge" class="mode-badge" hidden></span>
           </div>
-          <p id="pharmacy-subtitle" class="pharmacy-subtitle"></p>
+          <p id="pharmacy-subtitle" class="pharmacy-subtitle">Loading store information…</p>
         </div>
-      </div>
+      </a>
 
-      <nav class="header-nav" aria-label="Primary">
-        <ul>
-          <li><a href="#catalog-section">Medicine Search</a></li>
-          <li><a href="#compliance-section">Licence &amp; Pharmacist</a></li>
-          <li><a href="#return-policy-section">Return Policy</a></li>
+      <button id="mobile-nav-toggle" type="button" class="btn-icon mobile-nav-toggle" aria-expanded="false"
+        aria-controls="primary-nav" aria-label="Toggle navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
+
+      <nav id="primary-nav" class="header-nav" aria-label="Primary">
+        <ul class="tab-glide-list" role="list">
+          <li class="active"><a href="#home" data-route-link="home" aria-current="page">Home</a></li>
+          <li><a href="#about" data-route-link="about">About</a></li>
+          <li><a href="#services" data-route-link="services">Services</a></li>
+          <li><a href="#medicines" data-route-link="medicines">Medicines</a></li>
+          <li><a href="#contact" data-route-link="contact">Contact</a></li>
         </ul>
       </nav>
-    </div>
-
-    <div id="store-banner" class="store-banner" role="note" hidden>
-      <div class="container">
-        <p id="store-banner-text"></p>
-      </div>
     </div>
 
     <div class="status-strip">
       <div class="container status-strip-inner">
         <p class="last-updated-text">
+          <span class="status-dot" aria-hidden="true"></span>
           <strong>Stock List Last Updated:</strong>
           <time id="last-updated-value">—</time>
           <span id="cache-status-badge" class="cache-pill" title="Cached locally to save mobile data" hidden></span>
         </p>
-        <button id="refresh-snapshot-btn" type="button" class="btn-secondary btn-compact">
-          Check for Updates
-        </button>
       </div>
     </div>
   </header>
 
-  <main id="main-content" class="container main-layout">
+  <main id="main-content" class="container main-layout" tabindex="-1">
+    <div id="store-banner" class="store-banner" role="note" hidden>
+      <div class="store-banner-inner">
+        <span class="rx-mini-tag" aria-hidden="true">Notice</span>
+        <p id="store-banner-text"></p>
+      </div>
+    </div>
+
     <div id="network-alert" class="alert-banner alert-warning" role="status" hidden>
       <span aria-hidden="true">⚠</span>
       <p id="network-alert-text"></p>
       <button id="retry-fetch-btn" type="button" class="btn-secondary btn-compact" hidden>Retry</button>
     </div>
 
-    <section class="rx-notice-banner" aria-labelledby="rx-notice-heading">
-      <div class="rx-notice-icon" aria-hidden="true">Rx</div>
-      <div class="rx-notice-body">
-        <h2 id="rx-notice-heading">Browse-Only Medicine Availability &amp; Prescription Policy</h2>
-        <p>
-          Medicines tagged <strong>Rx / Prescription Required</strong> can only be dispensed at the
-          pharmacy billing counter upon presenting a valid medical prescription. Online ordering,
-          delivery, and prescription upload are not offered.
-        </p>
-      </div>
-    </section>
+    <!-- ================================================================ -->
+    <!-- PAGE 1: HOME                                                     -->
+    <!-- ================================================================ -->
+    <section id="view-home" class="page-view" data-route="home" aria-labelledby="hero-headline">
+      <!-- Hero Section -->
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow-pill">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span id="hero-eyebrow-text">Licensed Pharmacy • Uttar Pradesh</span>
+          </span>
 
-    <section id="catalog-section" class="catalog-section" aria-labelledby="catalog-heading">
-      <h2 id="catalog-heading" class="visually-hidden">Search Medicine Stock</h2>
+          <h1 id="hero-headline" class="hero-headline shrinking-headline">
+            Check it’s in stock
+            <span class="drawn-underline-wrap">
+              before you step out
+              <svg class="drawn-underline-svg" viewBox="0 0 320 18" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M4 12 C 85 4, 210 5, 316 11" fill="none" stroke="currentColor" stroke-width="4.5"
+                  stroke-linecap="round" />
+              </svg>
+            </span>
+          </h1>
 
-      <search class="search-panel">
-        <form id="search-form" class="search-form" action="#catalog-section" method="GET">
-          <div class="search-input-group">
-            <label for="medicine-search-input" class="search-label">
-              Search medicines by name, generic salt, brand, manufacturer, category, pack, or barcode
-            </label>
-            <div class="search-box-row">
-              <input
-                id="medicine-search-input"
-                name="q"
-                type="search"
-                class="search-input"
-                placeholder="e.g. Paracetamol 500, Cipla, Azithromycin, 890123…"
-                autocomplete="off"
-                autocorrect="off"
-                autocapitalize="none"
-                spellcheck="false"
-                enterkeyhint="search"
-              >
-              <button id="clear-search-btn" type="button" class="btn-secondary" hidden>Clear</button>
+          <p class="hero-subcopy">
+            <span lang="hi" class="hindi-phrase">आपका भरोसेमंद मेडिकल स्टोर।</span>
+            Search our verified stock list with exact unit availability, then call or visit the counter.
+          </p>
+
+          <search class="hero-search-wrap">
+            <form id="hero-search-form" class="hero-search-form" action="#medicines" method="GET">
+              <label for="hero-search-input" class="visually-hidden">
+                Find a medicine by name, generic salt, brand, category, or barcode
+              </label>
+              <input id="hero-search-input" type="search" class="hero-search-input"
+                placeholder="Find a medicine by name, salt, brand, or barcode…" autocomplete="off" autocorrect="off"
+                autocapitalize="none" spellcheck="false" enterkeyhint="search">
+              <button type="submit" class="btn-primary hero-search-btn">
+                <span>Search stock</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                </svg>
+              </button>
+            </form>
+          </search>
+
+          <div id="hero-quick-chips" class="quick-chips" aria-label="Quick medicine categories">
+            <button type="button" class="chip-btn" data-quick-query="">All stock</button>
+          </div>
+        </div>
+
+        <div class="hero-visual curtain-reveal">
+          <div class="hero-photo-frame grey-surface">
+            <img id="hero-store-photo" class="hero-store-img" src="/assets/store-hero.svg"
+              alt="Licensed pharmacy counter and verified medicine shelves" width="520" height="400"
+              fetchpriority="high">
+            <div class="hero-floating-cards">
+              <div class="floating-stat-card growing-card">
+                <span class="stat-label">Registered Pharmacist</span>
+                <strong id="hero-pharmacist-name" class="stat-value">—</strong>
+              </div>
+              <div class="floating-stat-card growing-card">
+                <span class="stat-label">Stock Updated</span>
+                <strong id="hero-updated-date" class="stat-value">—</strong>
+              </div>
             </div>
           </div>
+        </div>
+      </div>
 
-          <div class="filters-row">
-            <fieldset class="filter-fieldset">
-              <legend>Stock Status</legend>
-              <div class="radio-pills">
-                <label class="pill-option">
-                  <input type="radio" name="stockFilter" value="all" checked>
-                  <span>All</span>
-                </label>
-                <label class="pill-option">
-                  <input type="radio" name="stockFilter" value="in_stock">
-                  <span>In Stock</span>
-                </label>
-                <label class="pill-option">
-                  <input type="radio" name="stockFilter" value="out_of_stock">
-                  <span>Out of Stock</span>
-                </label>
-              </div>
-            </fieldset>
+      <!-- Trust Strip -->
+      <div class="trust-strip">
+        <article class="trust-item growing-card">
+          <span class="trust-accent-bar" aria-hidden="true"></span>
+          <div>
+            <h2>Licence on display</h2>
+            <p>Form 20 and Form 21 licence numbers verified publicly</p>
+          </div>
+        </article>
+        <article class="trust-item growing-card">
+          <span class="trust-accent-bar" aria-hidden="true"></span>
+          <div>
+            <h2>Registered pharmacist</h2>
+            <p>UP Pharmacy Council registration number &amp; photo shown</p>
+          </div>
+        </article>
+        <article class="trust-item growing-card">
+          <span class="trust-accent-bar" aria-hidden="true"></span>
+          <div>
+            <h2>Weekly stock list</h2>
+            <p>Exact unit availability with visible update timestamp</p>
+          </div>
+        </article>
+      </div>
 
-            <fieldset class="filter-fieldset">
-              <legend>Dispensing Type</legend>
-              <div class="radio-pills">
-                <label class="pill-option">
-                  <input type="radio" name="rxFilter" value="all" checked>
-                  <span>All</span>
-                </label>
-                <label class="pill-option">
-                  <input type="radio" name="rxFilter" value="rx">
-                  <span>Rx Required</span>
-                </label>
-                <label class="pill-option">
-                  <input type="radio" name="rxFilter" value="otc">
-                  <span>Non-Rx</span>
-                </label>
-              </div>
-            </fieldset>
+      <!-- Prescription Notice -->
+      <section class="rx-notice-banner curtain-reveal" aria-labelledby="rx-notice-heading">
+        <div class="rx-notice-icon" aria-hidden="true">Rx</div>
+        <div class="rx-notice-body">
+          <h2 id="rx-notice-heading">Medicine Availability &amp; Prescription Policy</h2>
+          <p>
+            Medicines tagged <strong>Rx / Prescription Required</strong> can only be dispensed at the
+            pharmacy billing counter upon presenting a valid medical prescription. Online ordering,
+            delivery, and prescription upload are not offered.
+          </p>
+        </div>
+      </section>
 
-            <div class="category-filter-group">
-              <label for="category-filter">Category</label>
-              <select id="category-filter" name="category" class="select-input">
-                <option value="">All Categories</option>
-              </select>
+      <!-- What We Offer -->
+      <section class="section-block" aria-labelledby="what-we-offer-heading">
+        <div class="section-heading-row">
+          <div>
+            <h2 id="what-we-offer-heading" class="section-title">
+              What we
+              <span class="drawn-underline-wrap">
+                offer
+                <svg class="drawn-underline-svg" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M3 10 C 35 4, 85 5, 117 9" fill="none" stroke="currentColor" stroke-width="4"
+                    stroke-linecap="round" />
+                </svg>
+              </span>
+            </h2>
+            <p class="section-subtitle">Counter-first care backed by transparent stock and licensing.</p>
+          </div>
+          <a href="#services" class="inline-action-link" data-route-link="services">
+            See all services →
+          </a>
+        </div>
+
+        <div class="cards-grid cards-3">
+          <article class="feature-card growing-card">
+            <div class="card-icon-box" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="13" y2="17"></line>
+              </svg>
+            </div>
+            <h3>Prescription medicines</h3>
+            <p>Dispensed at the counter against a valid prescription, with clear dosage instructions explained.</p>
+          </article>
+
+          <article class="feature-card growing-card">
+            <div class="card-icon-box" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <h3>Pharmacist advice</h3>
+            <p>Ask our registered pharmacist how and when to take your medicines and check interactions.</p>
+          </article>
+
+          <article class="feature-card growing-card">
+            <div class="card-icon-box" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </div>
+            <h3>First aid and OTC</h3>
+            <p>Everyday remedies, wound dressings, ORS electrolytes, antiseptics, and home health essentials.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Licence Details -->
+      <section id="compliance-section" class="section-block surface-band" aria-labelledby="compliance-heading">
+        <div class="section-heading-row">
+          <div>
+            <h2 id="compliance-heading" class="section-title">Licence details</h2>
+            <p class="section-subtitle">Mandatory disclosures under UP Circular FSDA/OC/2026-27/3208</p>
+          </div>
+          <span class="circular-ref">FSDA/OC/2026-27/3208</span>
+        </div>
+
+        <div class="licence-tiles-grid">
+          <article class="licence-tile growing-card">
+            <span class="tile-label">Registered store name</span>
+            <strong id="comp-pharmacy-name" class="tile-value">—</strong>
+          </article>
+          <article class="licence-tile growing-card">
+            <span class="tile-label">Registered legal entity</span>
+            <strong id="comp-registered-name" class="tile-value">—</strong>
+          </article>
+          <article class="licence-tile growing-card">
+            <span class="tile-label">Licence holder</span>
+            <strong id="comp-licence-holder" class="tile-value">—</strong>
+          </article>
+          <article class="licence-tile growing-card">
+            <span class="tile-label">Form 20 licence no.</span>
+            <strong id="comp-form20" class="tile-value">—</strong>
+          </article>
+          <article class="licence-tile growing-card">
+            <span class="tile-label">Form 21 licence no.</span>
+            <strong id="comp-form21" class="tile-value">—</strong>
+          </article>
+          <article class="licence-tile growing-card licence-tile-wide">
+            <span class="tile-label">Registered address</span>
+            <strong id="comp-address" class="tile-value">—</strong>
+          </article>
+        </div>
+      </section>
+
+      <!-- Your Pharmacist -->
+      <section class="section-block" aria-labelledby="home-pharmacist-heading">
+        <h2 id="home-pharmacist-heading" class="section-title">Your pharmacist</h2>
+        <article class="pharmacist-spotlight growing-card curtain-reveal">
+          <img id="pharmacist-photo" class="pharmacist-photo" src="/assets/pharmacist-placeholder.svg"
+            alt="Registered Pharmacist portrait" width="120" height="120" loading="lazy">
+          <div class="pharmacist-info">
+            <h3 id="comp-pharmacist-name" class="pharmacist-name-title">—</h3>
+            <p class="pharmacist-role-text">Registered Pharmacist</p>
+            <p class="pharmacist-reg-line">
+              UP Pharmacy Council Reg. No.: <strong id="comp-pharmacist-reg">—</strong>
+            </p>
+            <div class="pharmacist-meta-pills">
+              <span class="meta-chip" id="comp-store-mode">—</span>
+              <span class="meta-chip">Stock Updated: <strong id="comp-last-updated">—</strong></span>
+              <span class="meta-chip" id="comp-hours-chip" hidden>Open: <strong id="comp-hours">—</strong></span>
             </div>
           </div>
-        </form>
-      </search>
+        </article>
+      </section>
 
-      <div class="results-bar">
-        <p id="results-summary" class="results-summary" aria-live="polite" aria-atomic="true">
-          Loading medicine catalog…
-        </p>
-        <p id="disclosure-mode-note" class="disclosure-note"></p>
-      </div>
+      <!-- How to Get Your Medicines -->
+      <section class="section-block surface-band" aria-labelledby="how-to-get-heading">
+        <h2 id="how-to-get-heading" class="section-title">How to get your medicines</h2>
+        <div class="cards-grid cards-3">
+          <article class="step-card growing-card">
+            <span class="step-num">1. Check</span>
+            <h3>Search stock online</h3>
+            <p>Search our published stock list by medicine name, generic salt, brand, or barcode.</p>
+          </article>
+          <article class="step-card growing-card">
+            <span class="step-num">2. Call</span>
+            <h3>Confirm availability</h3>
+            <p>Call the store counter (<span id="home-step-phone">—</span>) before leaving to confirm live shelf
+              availability.</p>
+          </article>
+          <article class="step-card growing-card">
+            <span class="step-num">3. Visit</span>
+            <h3>Bring your prescription</h3>
+            <p>Visit the pharmacy counter with a valid doctor prescription for any Rx-tagged medicine.</p>
+          </article>
+        </div>
+      </section>
 
-      <div id="loading-skeleton" class="medicine-grid" aria-hidden="true">
-        <div class="skeleton-card"></div>
-        <div class="skeleton-card"></div>
-        <div class="skeleton-card"></div>
-        <div class="skeleton-card"></div>
-      </div>
-
-      <ul id="medicine-results" class="medicine-grid" role="list" hidden></ul>
-
-      <div id="empty-state" class="empty-state" hidden>
-        <h3 id="empty-state-title">No matching medicines found</h3>
-        <p id="empty-state-message">Try a different medicine name, generic salt, manufacturer, or clear your filters.</p>
-        <button id="reset-filters-btn" type="button" class="btn-primary">Reset Search &amp; Filters</button>
-      </div>
-
-      <div id="load-more-wrap" class="load-more-wrap" hidden>
-        <button id="load-more-btn" type="button" class="btn-secondary">Show More Results</button>
-      </div>
+      <!-- Common Questions Accordion -->
+      <section class="section-block accordion" aria-labelledby="home-faq-heading">
+        <h2 id="home-faq-heading" class="section-title">Common questions</h2>
+        <details class="faq-item">
+          <summary>Do I need a prescription?</summary>
+          <div class="faq-body">
+            <p>Yes, for all medicines marked <strong>Rx / Prescription Required</strong>. Please bring a valid medical
+              prescription to the pharmacy counter—online prescription uploads are not used.</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>How current is the stock list?</summary>
+          <div class="faq-body">
+            <p>The public stock list is refreshed regularly (at least weekly) and displays the exact <strong>Last
+                Updated</strong> date and time at the top of every page. Please call ahead to confirm fast-moving items.
+            </p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Can I order online or book delivery?</summary>
+          <div class="faq-body">
+            <p>No. This website is for checking medicine stock, licence details, and
+              pharmacist credentials before visiting the store.</p>
+          </div>
+        </details>
+      </section>
     </section>
 
-    <section id="compliance-section" class="compliance-section" aria-labelledby="compliance-heading">
-      <div class="section-header">
-        <h2 id="compliance-heading">Pharmacy Licence &amp; Pharmacist Credentials</h2>
-        <span class="circular-ref">UP Circular FSDA/OC/2026-27/3208</span>
+    <!-- ================================================================ -->
+    <!-- PAGE 2: ABOUT                                                    -->
+    <!-- ================================================================ -->
+    <section id="view-about" class="page-view" data-route="about" aria-labelledby="about-title" hidden>
+      <div class="page-hero-band">
+        <nav class="breadcrumb" aria-label="Breadcrumbs">
+          <ol>
+            <li><a href="#home" data-route-link="home">Home</a></li>
+            <li><a href="#about" data-route-link="about" aria-current="page">About</a></li>
+          </ol>
+        </nav>
+
+        <div class="page-hero-row">
+          <div>
+            <h1 id="about-title" class="page-title">
+              <span class="title-accent-bar" aria-hidden="true"></span>
+              <span class="drawn-underline-wrap">
+                About us
+                <svg class="drawn-underline-svg" viewBox="0 0 180 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M4 10 C 60 4, 125 5, 176 9" fill="none" stroke="currentColor" stroke-width="4"
+                    stroke-linecap="round" />
+                </svg>
+              </span>
+            </h1>
+            <p id="about-subtitle" class="page-subtitle">A licensed pharmacy serving local families with transparent
+              stock and qualified pharmacist guidance.</p>
+          </div>
+          <div class="hero-callout-box growing-card">
+            <span class="tile-label">Licensed pharmacy</span>
+            <strong>Form 20 and Form 21</strong>
+          </div>
+        </div>
       </div>
 
-      <div class="compliance-grid">
-        <article class="info-card">
-          <h3>Registered Pharmacy &amp; Drug Licence Details</h3>
+      <section class="story-grid" aria-labelledby="our-story-heading">
+        <div class="story-copy">
+          <h2 id="our-story-heading" class="section-title">Our story</h2>
+          <p id="about-story-text">
+            Serving our neighbourhood with authentic, temperature-managed medicines sourced exclusively from authorized
+            distributors. Every batch is checked for expiry and dispensed under the supervision of a registered
+            pharmacist.
+          </p>
+          <p class="story-meta-line">
+            <strong>Registered Entity:</strong> <span id="about-registered-name">—</span>
+          </p>
+        </div>
+        <div class="story-media grey-surface curtain-reveal">
+          <img src="/assets/store-hero.svg" alt="Pharmacy storefront and medicine dispensing counter" width="480"
+            height="320" loading="lazy">
+        </div>
+      </section>
+
+      <section class="section-block surface-band" aria-labelledby="stand-by-heading">
+        <h2 id="stand-by-heading" class="section-title">What we stand by</h2>
+        <div class="cards-grid cards-3">
+          <article class="feature-card growing-card">
+            <h3>Genuine supply</h3>
+            <p>Medicines procured strictly from licensed pharmaceutical stockists with batch and expiry traceability.
+            </p>
+          </article>
+          <article class="feature-card growing-card">
+            <h3>Clear information</h3>
+            <p>Drug licence numbers, pharmacist registration, and exact unit stock availability published openly.</p>
+          </article>
+          <article class="feature-card growing-card">
+            <h3>Safe dispensing</h3>
+            <p>Schedule / Rx medicines are dispensed exclusively upon presenting a valid doctor prescription at the
+              counter.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Inside our store: Gallery Stretch Requirement -->
+      <section class="section-block" aria-labelledby="inside-store-heading">
+        <div class="section-heading-row">
+          <div>
+            <h2 id="inside-store-heading" class="section-title">Inside our store</h2>
+            <p class="section-subtitle">Hover, focus, or tap any panel to stretch and inspect our pharmacy standards.
+            </p>
+          </div>
+        </div>
+
+        <div class="gallery-stretch" role="region" aria-label="Inside our pharmacy interactive gallery">
+          <button type="button" class="gallery-panel is-expanded" aria-expanded="true">
+            <img src="/assets/gallery-counter.svg" alt="Dispensing counter with prescription verification desk"
+              class="gallery-img" loading="lazy">
+            <div class="gallery-overlay">
+              <span class="gallery-tag">01</span>
+              <h3>Counter</h3>
+              <p>Dedicated billing and prescription verification counter with scannable public stock QR signage.</p>
+            </div>
+          </button>
+
+          <button type="button" class="gallery-panel" aria-expanded="false">
+            <img src="/assets/gallery-shelves.svg" alt="Organized FEFO medicine shelves" class="gallery-img"
+              loading="lazy">
+            <div class="gallery-overlay">
+              <span class="gallery-tag">02</span>
+              <h3>Shelves</h3>
+              <p>Clean, batch-tracked FEFO shelving separating OTC wellness from prescription-only schedules.</p>
+            </div>
+          </button>
+
+          <button type="button" class="gallery-panel" aria-expanded="false">
+            <img src="/assets/gallery-coldchain.svg" alt="Cold storage unit maintaining 2 to 8 degrees Celsius"
+              class="gallery-img" loading="lazy">
+            <div class="gallery-overlay">
+              <span class="gallery-tag">03</span>
+              <h3>Cold storage</h3>
+              <p>Dedicated 2°C–8°C refrigeration for insulins, vaccines, and temperature-sensitive biologics.</p>
+            </div>
+          </button>
+
+          <button type="button" class="gallery-panel" aria-expanded="false">
+            <img src="/assets/gallery-team.svg" alt="Registered pharmacist and trained pharmacy staff"
+              class="gallery-img" loading="lazy">
+            <div class="gallery-overlay">
+              <span class="gallery-tag">04</span>
+              <h3>Our team</h3>
+              <p>Supervised by a UP Pharmacy Council registered pharmacist for accurate dose counseling.</p>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <section class="section-block" aria-labelledby="about-pharmacist-heading">
+        <h2 id="about-pharmacist-heading" class="section-title">Your pharmacist</h2>
+        <article class="pharmacist-spotlight growing-card">
+          <img id="about-pharmacist-photo" class="pharmacist-photo" src="/assets/pharmacist-placeholder.svg"
+            alt="Registered Pharmacist portrait" width="120" height="120" loading="lazy">
+          <div class="pharmacist-info">
+            <h3 id="about-pharmacist-name" class="pharmacist-name-title">—</h3>
+            <p class="pharmacist-role-text">Registered Pharmacist</p>
+            <p class="pharmacist-reg-line">
+              UP Pharmacy Council Reg. No.: <strong id="about-pharmacist-reg">—</strong>
+            </p>
+          </div>
+        </article>
+      </section>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PAGE 3: SERVICES                                                 -->
+    <!-- ================================================================ -->
+    <section id="view-services" class="page-view" data-route="services" aria-labelledby="services-title" hidden>
+      <div class="page-hero-band">
+        <nav class="breadcrumb" aria-label="Breadcrumbs">
+          <ol>
+            <li><a href="#home" data-route-link="home">Home</a></li>
+            <li><a href="#services" data-route-link="services" aria-current="page">Services</a></li>
+          </ol>
+        </nav>
+
+        <div class="page-hero-row">
+          <div>
+            <h1 id="services-title" class="page-title">
+              <span class="title-accent-bar" aria-hidden="true"></span>
+              <span class="drawn-underline-wrap">
+                Our services
+                <svg class="drawn-underline-svg" viewBox="0 0 210 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M4 10 C 70 3, 145 5, 206 10" fill="none" stroke="currentColor" stroke-width="4"
+                    stroke-linecap="round" />
+                </svg>
+              </span>
+            </h1>
+            <p class="page-subtitle">Help with prescription dispensing, everyday health essentials, and online stock
+              verification.</p>
+          </div>
+          <a href="#contact" data-route-link="contact" class="hero-callout-box growing-card callout-link">
+            <span class="tile-label">Need help choosing?</span>
+            <strong>Ask our pharmacist →</strong>
+          </a>
+        </div>
+      </div>
+
+      <div class="cards-grid cards-4">
+        <article class="feature-card growing-card">
+          <div class="card-icon-box" aria-hidden="true">Rx</div>
+          <h3>Prescription medicines</h3>
+          <p>Dispensed at the counter against a valid prescription, with dosage timings clearly explained.</p>
+        </article>
+        <article class="feature-card growing-card">
+          <div class="card-icon-box" aria-hidden="true">💬</div>
+          <h3>Pharmacist advice</h3>
+          <p>Ask our registered pharmacist how and when to take your medicines safely.</p>
+        </article>
+        <article class="feature-card growing-card">
+          <div class="card-icon-box" aria-hidden="true">✚</div>
+          <h3>First aid and OTC</h3>
+          <p>Everyday remedies, sterile dressings, ORS packets, antiseptics, and fever relief.</p>
+        </article>
+        <article class="feature-card growing-card">
+          <div class="card-icon-box" aria-hidden="true">♡</div>
+          <h3>Baby and personal care</h3>
+          <p>Infant nutrition, gentle hygiene, skin protection, and daily wellness essentials.</p>
+        </article>
+        <article class="feature-card growing-card">
+          <div class="card-icon-box" aria-hidden="true">∿</div>
+          <h3>Health devices</h3>
+          <p>Digital BP monitors, glucometers, test strips, thermometers, and nebulizer accessories.</p>
+        </article>
+        <article class="feature-card growing-card">
+          <div class="card-icon-box" aria-hidden="true">⌕</div>
+          <h3>Stock check online</h3>
+          <p>Verify exact unit stock quantities on our shelves before travelling to the pharmacy.</p>
+        </article>
+      </div>
+
+      <section class="section-block surface-band" aria-labelledby="services-how-heading">
+        <h2 id="services-how-heading" class="section-title">How it works</h2>
+        <div class="cards-grid cards-3">
+          <article class="step-card growing-card">
+            <span class="step-num">1. Check</span>
+            <p>Search the weekly stock list online by medicine, generic salt, or barcode.</p>
+          </article>
+          <article class="step-card growing-card">
+            <span class="step-num">2. Call</span>
+            <p>Confirm with our counter team that your required pack is still reserved on shelf.</p>
+          </article>
+          <article class="step-card growing-card">
+            <span class="step-num">3. Visit</span>
+            <p>Bring your valid prescription to the billing counter for verified dispensing.</p>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PAGE 4: MEDICINES (CATALOG & HOSPITAL TABLE)                     -->
+    <!-- ================================================================ -->
+    <section id="view-medicines" class="page-view" data-route="medicines" aria-labelledby="catalog-heading" hidden>
+      <div class="page-hero-band">
+        <nav class="breadcrumb" aria-label="Breadcrumbs">
+          <ol>
+            <li><a href="#home" data-route-link="home">Home</a></li>
+            <li><a href="#medicines" data-route-link="medicines" aria-current="page">Medicines</a></li>
+          </ol>
+        </nav>
+
+        <div class="page-hero-row">
+          <div>
+            <h1 id="catalog-heading" class="page-title">
+              <span class="title-accent-bar" aria-hidden="true"></span>
+              <span class="drawn-underline-wrap">
+                Find your medicine
+                <svg class="drawn-underline-svg" viewBox="0 0 260 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M4 10 C 85 3, 180 5, 256 10" fill="none" stroke="currentColor" stroke-width="4"
+                    stroke-linecap="round" />
+                </svg>
+              </span>
+            </h1>
+            <p class="page-subtitle">
+              <span lang="hi" class="hindi-phrase">दवा स्टॉक सूची।</span>
+              Exact available unit quantities shown. Out-of-stock items remain searchable.
+            </p>
+          </div>
+          <div class="hero-callout-box growing-card med-status-callout">
+            <span class="tile-label">Stock last updated</span>
+            <strong id="med-page-updated">—</strong>
+            <button id="refresh-snapshot-btn" type="button" class="btn-secondary btn-compact btn-tickable">
+              <span class="btn-label">Check for Updates</span>
+              <svg class="btn-tick-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path class="tick-path" d="M4.5 10.5l3.5 3.5 7.5-7.5" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <section class="catalog-section" aria-label="Medicine stock search and filters">
+        <search class="search-panel">
+          <form id="search-form" class="search-form" action="#medicines" method="GET">
+            <div class="search-input-group">
+              <label for="medicine-search-input" class="search-label">
+                Search by medicine name, generic salt, brand, manufacturer, category, pack, or barcode
+              </label>
+              <div id="search-box-row" class="search-box-row">
+                <input id="medicine-search-input" name="q" type="search" class="search-input"
+                  placeholder="e.g. Paracetamol 500, Cipla, Azithromycin, 890123…" autocomplete="off" autocorrect="off"
+                  autocapitalize="none" spellcheck="false" enterkeyhint="search">
+                <button type="submit" class="btn-primary">Search</button>
+                <button id="clear-search-btn" type="button" class="btn-secondary" hidden>Clear</button>
+              </div>
+            </div>
+
+            <!-- Category Strip (Shop by category) -->
+            <div class="category-strip-wrap">
+              <div class="category-strip-header">
+                <span class="filter-label-title">Shop by category</span>
+                <div class="category-select-fallback">
+                  <label for="category-filter" class="visually-hidden">Category dropdown</label>
+                  <select id="category-filter" name="category" class="select-input select-compact">
+                    <option value="">All Categories</option>
+                  </select>
+                </div>
+              </div>
+              <div id="category-cards-strip" class="category-cards-strip" role="group" aria-label="Medicine categories">
+              </div>
+            </div>
+
+            <!-- Tab Glide Filter Bars -->
+            <div class="glide-filters-grid">
+              <div class="glide-filter-group">
+                <span class="filter-label-title">Availability</span>
+                <div id="stock-tab-list" class="glide-tabs tab-glide-list" role="tablist"
+                  aria-label="Stock availability filter">
+                  <button type="button" role="tab" class="glide-tab active" data-stock-filter="all"
+                    aria-selected="true">All</button>
+                  <button type="button" role="tab" class="glide-tab" data-stock-filter="in_stock"
+                    aria-selected="false">Available</button>
+                  <button type="button" role="tab" class="glide-tab" data-stock-filter="out_of_stock"
+                    aria-selected="false">Out of stock</button>
+                </div>
+              </div>
+
+              <div class="glide-filter-group">
+                <span class="filter-label-title">Dispensing Type</span>
+                <div id="rx-tab-list" class="glide-tabs tab-glide-list" role="tablist"
+                  aria-label="Prescription requirement filter">
+                  <button type="button" role="tab" class="glide-tab active" data-rx-filter="all"
+                    aria-selected="true">All</button>
+                  <button type="button" role="tab" class="glide-tab" data-rx-filter="rx" aria-selected="false">Rx
+                    Required</button>
+                  <button type="button" role="tab" class="glide-tab" data-rx-filter="otc"
+                    aria-selected="false">Non-Rx</button>
+                </div>
+              </div>
+
+              <div class="glide-filter-group">
+                <span class="filter-label-title">Display Layout</span>
+                <div id="layout-tab-list" class="glide-tabs tab-glide-list" role="tablist"
+                  aria-label="Catalog display layout">
+                  <button type="button" role="tab" class="glide-tab active" data-layout-mode="cards"
+                    aria-selected="true">Cards</button>
+                  <button type="button" role="tab" class="glide-tab" data-layout-mode="table"
+                    aria-selected="false">Price &amp; Stock Table</button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </search>
+
+        <div class="results-bar">
+          <p id="results-summary" class="results-summary" aria-live="polite" aria-atomic="true">
+            Loading medicine catalog…
+          </p>
+          <p id="disclosure-mode-note" class="disclosure-note"></p>
+        </div>
+
+        <div id="loading-skeleton" class="medicine-grid" aria-hidden="true">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+
+        <ul id="medicine-results" class="medicine-grid" role="list" hidden></ul>
+
+        <div id="medicine-table-wrap" class="table-scroll-wrap" hidden>
+          <table class="medicine-table">
+            <thead>
+              <tr>
+                <th scope="col">Medicine &amp; Generic</th>
+                <th scope="col">Brand</th>
+                <th scope="col">Manufacturer</th>
+                <th scope="col" class="col-pricing">PTR (₹)</th>
+                <th scope="col" class="col-pricing">PTC (₹)</th>
+                <th scope="col">Availability</th>
+                <th scope="col">Details</th>
+              </tr>
+            </thead>
+            <tbody id="medicine-table-body"></tbody>
+          </table>
+          <p id="table-pricing-footnote" class="table-footnote" hidden>
+            PTR means Price to Retailer. PTC means Price to Consumer / Customer Rate.
+          </p>
+        </div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <h2 id="empty-state-title">No matching medicines found</h2>
+          <p id="empty-state-message">Try a different medicine name, generic salt, manufacturer, or clear your filters.
+          </p>
+          <button id="reset-filters-btn" type="button" class="btn-primary">Reset Search &amp; Filters</button>
+        </div>
+
+        <div id="load-more-wrap" class="load-more-wrap" hidden>
+          <button id="load-more-btn" type="button" class="btn-secondary">Show More Results</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PAGE 5: CONTACT                                                  -->
+    <!-- ================================================================ -->
+    <section id="view-contact" class="page-view" data-route="contact" aria-labelledby="contact-title" hidden>
+      <div class="page-hero-band">
+        <nav class="breadcrumb" aria-label="Breadcrumbs">
+          <ol>
+            <li><a href="#home" data-route-link="home">Home</a></li>
+            <li><a href="#contact" data-route-link="contact" aria-current="page">Contact</a></li>
+          </ol>
+        </nav>
+
+        <div class="page-hero-row">
+          <div>
+            <h1 id="contact-title" class="page-title">
+              <span class="title-accent-bar" aria-hidden="true"></span>
+              <span class="drawn-underline-wrap">
+                Contact and visit
+                <svg class="drawn-underline-svg" viewBox="0 0 250 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M4 10 C 80 3, 175 5, 246 10" fill="none" stroke="currentColor" stroke-width="4"
+                    stroke-linecap="round" />
+                </svg>
+              </span>
+            </h1>
+            <p class="page-subtitle">Call the store counter, copy our address, or prepare a quick question before
+              visiting.</p>
+          </div>
+          <a id="contact-call-card" href="#" class="hero-callout-box growing-card callout-link">
+            <span class="tile-label">Call the store</span>
+            <strong id="contact-phone-display">—</strong>
+          </a>
+        </div>
+      </div>
+
+      <div class="contact-split-grid">
+        <article class="info-card growing-card">
+          <h2>Find us</h2>
           <dl class="detail-list">
             <div>
-              <dt>Pharmacy Name</dt>
-              <dd id="comp-pharmacy-name">—</dd>
-            </div>
-            <div>
-              <dt>Registered Entity</dt>
-              <dd id="comp-registered-name">—</dd>
-            </div>
-            <div>
-              <dt>Licence Holder</dt>
-              <dd id="comp-licence-holder">—</dd>
-            </div>
-            <div>
-              <dt>Form 20 Licence No.</dt>
-              <dd id="comp-form20">—</dd>
-            </div>
-            <div>
-              <dt>Form 21 Licence No.</dt>
-              <dd id="comp-form21">—</dd>
-            </div>
-            <div>
               <dt>Address</dt>
-              <dd id="comp-address">—</dd>
+              <dd id="contact-address">—</dd>
             </div>
             <div>
-              <dt>Contact Phone</dt>
-              <dd id="comp-phone">—</dd>
+              <dt>Opening hours</dt>
+              <dd id="contact-hours">—</dd>
+            </div>
+            <div>
+              <dt>Phone</dt>
+              <dd id="contact-phone">—</dd>
             </div>
             <div>
               <dt>Email</dt>
-              <dd id="comp-email">—</dd>
-            </div>
-            <div id="comp-hours-row" hidden>
-              <dt>Working Hours</dt>
-              <dd id="comp-hours">—</dd>
+              <dd id="contact-email">—</dd>
             </div>
           </dl>
-        </article>
 
-        <article class="info-card pharmacist-card">
-          <h3>Registered Pharmacist</h3>
-          <div class="pharmacist-profile">
-            <img
-              id="pharmacist-photo"
-              class="pharmacist-photo"
-              src="/assets/pharmacist-placeholder.svg"
-              alt="Registered Pharmacist portrait"
-              width="112"
-              height="112"
-              loading="lazy"
-            >
-            <dl class="detail-list">
-              <div>
-                <dt>Pharmacist Name</dt>
-                <dd id="comp-pharmacist-name">—</dd>
-              </div>
-              <div>
-                <dt>UP Pharmacy Council Reg. No.</dt>
-                <dd id="comp-pharmacist-reg">—</dd>
-              </div>
-              <div>
-                <dt>Disclosure Mode</dt>
-                <dd id="comp-store-mode">—</dd>
-              </div>
-              <div>
-                <dt>Stock List Last Updated</dt>
-                <dd id="comp-last-updated">—</dd>
-              </div>
-            </dl>
+          <div class="contact-actions-row">
+            <button id="copy-address-btn" type="button" class="btn-primary btn-tickable">
+              <span class="btn-label">Copy address</span>
+              <svg class="btn-tick-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path class="tick-path" d="M4.5 10.5l3.5 3.5 7.5-7.5" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="map-preview-frame grey-surface curtain-reveal">
+            <img src="/assets/map-preview.svg" alt="Store location illustration — call or copy address for directions"
+              width="460" height="240" loading="lazy">
+            <span class="map-pin-badge" id="map-pin-label">Counter Pickup &amp; Consultation</span>
           </div>
         </article>
+
+        <article class="info-card growing-card">
+          <h2>Ask a question</h2>
+          <p class="form-helper-text">
+            Prepare an enquiry about stock availability or store timings. Opens your email/phone app or lets you copy
+            the message directly.
+          </p>
+          <form id="contact-question-form" class="contact-form" novalidate>
+            <div class="field-group">
+              <label for="q-name">Your name</label>
+              <input id="q-name" name="name" type="text" required autocomplete="name" placeholder="Enter your name">
+            </div>
+            <div class="field-group">
+              <label for="q-phone">Phone number</label>
+              <input id="q-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+91 98XXXXXXXX">
+            </div>
+            <div class="field-group">
+              <label for="q-message">Your question</label>
+              <textarea id="q-message" name="message" rows="4" required
+                placeholder="e.g. Please confirm if Metformin 500 mg is on shelf today…"></textarea>
+            </div>
+            <p id="contact-form-feedback" class="form-feedback" role="status" aria-live="polite" hidden></p>
+            <button id="send-question-btn" type="submit" class="btn-primary btn-tickable">
+              <span class="btn-label">Prepare message</span>
+              <svg class="btn-tick-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path class="tick-path" d="M4.5 10.5l3.5 3.5 7.5-7.5" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </form>
+        </article>
       </div>
+
+      <section class="section-block accordion" aria-labelledby="contact-faq-heading">
+        <h2 id="contact-faq-heading" class="section-title">Common questions</h2>
+        <details class="faq-item">
+          <summary>Do I need a prescription?</summary>
+          <div class="faq-body">
+            <p>Yes, for prescription medicines. Please bring a valid prescription to the billing counter.</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>How current is the stock list?</summary>
+          <div class="faq-body">
+            <p>It is updated regularly and displays the exact date and time of the last update. Call ahead to confirm.
+            </p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Can I order online?</summary>
+          <div class="faq-body">
+            <p>No. This website is strictly for stock checking and regulatory information.</p>
+          </div>
+        </details>
+      </section>
     </section>
 
-    <section id="return-policy-section" class="policy-section" aria-labelledby="return-policy-heading">
-      <article class="info-card">
-        <h2 id="return-policy-heading">Return &amp; Exchange Policy</h2>
-        <p id="return-policy-text" class="policy-text">Loading return policy…</p>
-      </article>
+    <!-- ================================================================ -->
+    <!-- PAGE 6: POLICIES                                                 -->
+    <!-- ================================================================ -->
+    <section id="view-policies" class="page-view" data-route="policies" aria-labelledby="policies-title" hidden>
+      <div class="page-hero-band">
+        <nav class="breadcrumb" aria-label="Breadcrumbs">
+          <ol>
+            <li><a href="#home" data-route-link="home">Home</a></li>
+            <li><a href="#policies" data-route-link="policies" aria-current="page">Policies</a></li>
+          </ol>
+        </nav>
+
+        <div class="page-hero-row">
+          <div>
+            <h1 id="policies-title" class="page-title">
+              <span class="title-accent-bar" aria-hidden="true"></span>
+              <span class="drawn-underline-wrap">
+                Policies
+                <svg class="drawn-underline-svg" viewBox="0 0 150 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M4 10 C 50 4, 105 5, 146 9" fill="none" stroke="currentColor" stroke-width="4"
+                    stroke-linecap="round" />
+                </svg>
+              </span>
+            </h1>
+            <p class="page-subtitle">Returns, privacy, terms of use, and medical disclaimer.</p>
+          </div>
+          <a href="#contact" data-route-link="contact" class="hero-callout-box growing-card callout-link">
+            <span class="tile-label">Questions?</span>
+            <strong>Talk to us at the counter →</strong>
+          </a>
+        </div>
+      </div>
+
+      <div id="return-policy-section" class="policies-stack">
+        <article class="info-card growing-card">
+          <h2 id="return-policy-heading">Return &amp; Exchange Policy</h2>
+          <p id="return-policy-text" class="policy-text">Loading return policy…</p>
+        </article>
+        <article class="info-card growing-card">
+          <h2>Privacy</h2>
+          <p class="policy-text">This website requires no customer account, login, or prescription upload.
+            Stock snapshots are cached locally in your browser’s IndexedDB to save mobile data.</p>
+        </article>
+        <article class="info-card growing-card">
+          <h2>Terms of use</h2>
+          <p class="policy-text">This website is for information and stock availability checking only. Medicines are not
+            sold or delivered online.</p>
+        </article>
+        <article class="info-card growing-card">
+          <h2>Medical disclaimer</h2>
+          <p class="policy-text">Information shown here supports availability checking and regulatory transparency;
+            nothing on this website replaces advice from a registered doctor or pharmacist.</p>
+        </article>
+      </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <p id="footer-store-line">—</p>
-      <p class="footer-meta">
-        Public browse-only stock availability portal • Data cached locally for up to
-        <span id="footer-cache-hours">24</span> hours to support low-bandwidth access.
-      </p>
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <strong id="footer-store-name" class="footer-heading">—</strong>
+        <p id="footer-store-line">—</p>
+        <p id="footer-phone-line">—</p>
+      </div>
+
+      <nav class="footer-col footer-links" aria-label="Footer">
+        <a href="#home" data-route-link="home">Home</a>
+        <a href="#about" data-route-link="about">About</a>
+        <a href="#services" data-route-link="services">Services</a>
+        <a href="#medicines" data-route-link="medicines">Medicines</a>
+        <a href="#contact" data-route-link="contact">Contact</a>
+        <a href="#policies" data-route-link="policies">Privacy, returns &amp; terms</a>
+      </nav>
+
+      <div class="footer-col">
+        <p>Licence holder: <strong id="footer-licence-holder">—</strong></p>
+        <p>Form 20: <strong id="footer-form20">—</strong></p>
+        <p>Form 21: <strong id="footer-form21">—</strong></p>
+      </div>
     </div>
   </footer>
 
   <dialog id="medicine-dialog" class="medicine-dialog" closedby="any" aria-labelledby="dialog-med-name">
     <div class="dialog-header">
       <div>
-        <h2 id="dialog-med-name">Medicine Details</h2>
+        <h1 id="dialog-med-name">Medicine Details</h1>
         <p id="dialog-med-generic" class="dialog-subtitle"></p>
       </div>
       <form method="dialog">
@@ -312,4 +1008,5 @@
 
   <script type="module" src="/src/main.js"></script>
 </body>
+
 </html>

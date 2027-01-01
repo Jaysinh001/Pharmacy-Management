@@ -17,7 +17,7 @@
     "retailShowPricing": true,
     "snapshotCacheHours": 24,
     "hours": "Mon–Sun: 8:00 AM – 10:30 PM",
-    "bannerText": "Browse-only medicine stock portal. Medicines tagged Rx require a valid doctor prescription at the billing counter.",
+    "bannerText": "Medicines tagged Rx require a valid doctor prescription at the billing counter.",
     "expiryWarningDays": 90,
     "returnPolicyText": "Unopened medicines in original strip or sealed pack with valid printed bill may be returned within 7 days of purchase. Refrigerated (cold-chain) items, injectables, and cut strips are non-returnable.",
     "theme": {
@@ -27,230 +27,662 @@
       "fontPreset": "system-clean"
     }
   },
-  "items": [
+  "users": [
     {
-      "id": "med-para-500",
+      "uid": "seed-admin-001",
+      "email": "admin@arogyasevapharmacy.example",
+      "displayName": "Rajeshwar Verma (Admin)",
+      "role": "admin",
+      "active": true
+    },
+    {
+      "uid": "seed-staff-001",
+      "email": "staff@arogyasevapharmacy.example",
+      "displayName": "Ananya Mishra (Pharmacist Staff)",
+      "role": "staff",
+      "active": true
+    }
+  ],
+  "products": [
+    {
+      "id": "med-dolo-650",
       "name": "Dolo 650 Tablet",
-      "generic": "Paracetamol 650 mg",
-      "brand": "Dolo",
+      "genericName": "Paracetamol 650 mg",
+      "brandName": "Dolo",
       "manufacturer": "Micro Labs Ltd",
       "category": "Analgesic & Antipyretic",
-      "pack": "Strip of 15 Tablets",
+      "packSize": "Strip of 15 Tablets",
       "composition": "Paracetamol IP 650 mg",
       "barcode": "8901234500011",
-      "rx": false,
-      "inStock": true,
-      "qty": 148,
-      "ptr": 26.80,
-      "ptc": 33.76
+      "requiresPrescription": false,
+      "defaultPtr": 26.80,
+      "defaultPtc": 33.76,
+      "batches": [
+        {
+          "id": "bat-dolo-1",
+          "batchNumber": "DL65-2601",
+          "daysToExpiry": 25,
+          "quantity": 48,
+          "purchasePrice": 22.00,
+          "supplierName": "Lucknow Pharma Distributors"
+        },
+        {
+          "id": "bat-dolo-2",
+          "batchNumber": "DL65-2609",
+          "daysToExpiry": 290,
+          "quantity": 100,
+          "purchasePrice": 22.50,
+          "supplierName": "Lucknow Pharma Distributors"
+        }
+      ]
     },
     {
       "id": "med-calpol-500",
       "name": "Calpol 500 Tablet",
-      "generic": "Paracetamol 500 mg",
-      "brand": "Calpol",
+      "genericName": "Paracetamol 500 mg",
+      "brandName": "Calpol",
       "manufacturer": "GlaxoSmithKline Pharmaceuticals Ltd",
       "category": "Analgesic & Antipyretic",
-      "pack": "Strip of 15 Tablets",
+      "packSize": "Strip of 15 Tablets",
       "composition": "Paracetamol IP 500 mg",
       "barcode": "8901234500028",
-      "rx": false,
-      "inStock": true,
-      "qty": 95,
-      "ptr": 12.10,
-      "ptc": 15.12
+      "requiresPrescription": false,
+      "defaultPtr": 12.10,
+      "defaultPtc": 15.12,
+      "batches": [
+        {
+          "id": "bat-calpol-1",
+          "batchNumber": "CP50-2603",
+          "daysToExpiry": 195,
+          "quantity": 95,
+          "purchasePrice": 9.80,
+          "supplierName": "Gomti Medico Agencies"
+        }
+      ]
     },
     {
-      "id": "med-azithro-500",
+      "id": "med-crocin-advance",
+      "name": "Crocin Advance 500 Tablet",
+      "genericName": "Paracetamol 500 mg (Optizorb)",
+      "brandName": "Crocin",
+      "manufacturer": "Haleon India Ltd",
+      "category": "Analgesic & Antipyretic",
+      "packSize": "Strip of 20 Tablets",
+      "composition": "Paracetamol IP 500 mg",
+      "barcode": "8901234500158",
+      "requiresPrescription": false,
+      "defaultPtr": 16.00,
+      "defaultPtc": 20.00,
+      "batches": [
+        {
+          "id": "bat-crocin-1",
+          "batchNumber": "CR50-2611",
+          "daysToExpiry": 310,
+          "quantity": 62,
+          "purchasePrice": 13.00,
+          "supplierName": "Gomti Medico Agencies"
+        }
+      ]
+    },
+    {
+      "id": "med-azithral-500",
       "name": "Azithral 500 Tablet",
-      "generic": "Azithromycin 500 mg",
-      "brand": "Azithral",
+      "genericName": "Azithromycin 500 mg",
+      "brandName": "Azithral",
       "manufacturer": "Alembic Pharmaceuticals Ltd",
       "category": "Antibiotic",
-      "pack": "Strip of 5 Tablets",
+      "packSize": "Strip of 5 Tablets",
       "composition": "Azithromycin IP eq. to Anhydrous Azithromycin 500 mg",
       "barcode": "8901234500035",
-      "rx": true,
-      "inStock": true,
-      "qty": 42,
-      "ptr": 95.40,
-      "ptc": 119.25
+      "requiresPrescription": true,
+      "defaultPtr": 95.40,
+      "defaultPtc": 119.25,
+      "batches": [
+        {
+          "id": "bat-azith-1",
+          "batchNumber": "AZ50-2512",
+          "daysToExpiry": 48,
+          "quantity": 12,
+          "purchasePrice": 78.00,
+          "supplierName": "Awadh Healthcare Supply"
+        },
+        {
+          "id": "bat-azith-2",
+          "batchNumber": "AZ50-2608",
+          "daysToExpiry": 240,
+          "quantity": 30,
+          "purchasePrice": 79.00,
+          "supplierName": "Awadh Healthcare Supply"
+        }
+      ]
     },
     {
       "id": "med-augmentin-625",
       "name": "Augmentin 625 Duo Tablet",
-      "generic": "Amoxicillin 500 mg + Clavulanic Acid 125 mg",
-      "brand": "Augmentin",
+      "genericName": "Amoxicillin 500 mg + Clavulanic Acid 125 mg",
+      "brandName": "Augmentin",
       "manufacturer": "GlaxoSmithKline Pharmaceuticals Ltd",
       "category": "Antibiotic",
-      "pack": "Strip of 10 Tablets",
+      "packSize": "Strip of 10 Tablets",
       "composition": "Amoxycillin Trihydrate 500 mg + Potassium Clavulanate 125 mg",
       "barcode": "8901234500042",
-      "rx": true,
-      "inStock": true,
-      "qty": 27,
-      "ptr": 161.20,
-      "ptc": 201.71
+      "requiresPrescription": true,
+      "defaultPtr": 161.20,
+      "defaultPtc": 201.71,
+      "batches": [
+        {
+          "id": "bat-aug-1",
+          "batchNumber": "AG62-2605",
+          "daysToExpiry": 165,
+          "quantity": 27,
+          "purchasePrice": 135.00,
+          "supplierName": "Lucknow Pharma Distributors"
+        }
+      ]
+    },
+    {
+      "id": "med-taxim-o-200",
+      "name": "Taxim-O 200 Tablet",
+      "genericName": "Cefixime 200 mg",
+      "brandName": "Taxim-O",
+      "manufacturer": "Alkem Laboratories Ltd",
+      "category": "Antibiotic",
+      "packSize": "Strip of 10 Tablets",
+      "composition": "Cefixime Trihydrate IP eq. to Anhydrous Cefixime 200 mg",
+      "barcode": "8901234500103",
+      "requiresPrescription": true,
+      "defaultPtr": 86.00,
+      "defaultPtc": 107.50,
+      "batches": [
+        {
+          "id": "bat-taxim-1",
+          "batchNumber": "TX20-2501",
+          "daysToExpiry": -12,
+          "quantity": 6,
+          "purchasePrice": 72.00,
+          "supplierName": "Awadh Healthcare Supply"
+        }
+      ]
+    },
+    {
+      "id": "med-moxikind-cv-625",
+      "name": "Moxikind-CV 625 Tablet",
+      "genericName": "Amoxicillin 500 mg + Clavulanic Acid 125 mg",
+      "brandName": "Moxikind-CV",
+      "manufacturer": "Mankind Pharma Ltd",
+      "category": "Antibiotic",
+      "packSize": "Strip of 10 Tablets",
+      "composition": "Amoxycillin 500 mg + Clavulanic Acid 125 mg",
+      "barcode": "8901234500165",
+      "requiresPrescription": true,
+      "defaultPtr": 124.00,
+      "defaultPtc": 155.00,
+      "batches": [
+        {
+          "id": "bat-moxi-1",
+          "batchNumber": "MK62-2607",
+          "daysToExpiry": 210,
+          "quantity": 44,
+          "purchasePrice": 102.00,
+          "supplierName": "Gomti Medico Agencies"
+        }
+      ]
     },
     {
       "id": "med-pan-d",
       "name": "Pan-D Capsule PR",
-      "generic": "Pantoprazole 40 mg + Domperidone 30 mg SR",
-      "brand": "Pan-D",
+      "genericName": "Pantoprazole 40 mg + Domperidone 30 mg SR",
+      "brandName": "Pan-D",
       "manufacturer": "Alkem Laboratories Ltd",
       "category": "Gastrointestinal",
-      "pack": "Strip of 15 Capsules",
+      "packSize": "Strip of 15 Capsules",
       "composition": "Pantoprazole Sodium 40 mg + Domperidone 30 mg",
       "barcode": "8901234500059",
-      "rx": true,
-      "inStock": true,
-      "qty": 64,
-      "ptr": 168.00,
-      "ptc": 210.00
+      "requiresPrescription": true,
+      "defaultPtr": 168.00,
+      "defaultPtc": 210.00,
+      "batches": [
+        {
+          "id": "bat-pand-1",
+          "batchNumber": "PD40-2604",
+          "daysToExpiry": 220,
+          "quantity": 64,
+          "purchasePrice": 138.00,
+          "supplierName": "Lucknow Pharma Distributors"
+        }
+      ]
+    },
+    {
+      "id": "med-pan-40",
+      "name": "Pan 40 Tablet",
+      "genericName": "Pantoprazole 40 mg",
+      "brandName": "Pan",
+      "manufacturer": "Alkem Laboratories Ltd",
+      "category": "Gastrointestinal",
+      "packSize": "Strip of 15 Tablets",
+      "composition": "Pantoprazole Sodium IP eq. to Pantoprazole 40 mg",
+      "barcode": "8901234500172",
+      "requiresPrescription": true,
+      "defaultPtr": 136.00,
+      "defaultPtc": 170.00,
+      "batches": [
+        {
+          "id": "bat-pan40-1",
+          "batchNumber": "PN40-2606",
+          "daysToExpiry": 75,
+          "quantity": 53,
+          "purchasePrice": 110.00,
+          "supplierName": "Lucknow Pharma Distributors"
+        }
+      ]
+    },
+    {
+      "id": "med-digene-gel",
+      "name": "Digene Antacid Mint Gel",
+      "genericName": "Magnesium Hydroxide + Simethicone + Sodium Carboxymethylcellulose",
+      "brandName": "Digene",
+      "manufacturer": "Abbott India Ltd",
+      "category": "Gastrointestinal",
+      "packSize": "Bottle of 200 ml",
+      "composition": "Dried Aluminium Hydroxide + Magnesium Hydroxide + Simethicone",
+      "barcode": "8901234500189",
+      "requiresPrescription": false,
+      "defaultPtr": 118.40,
+      "defaultPtc": 148.00,
+      "batches": [
+        {
+          "id": "bat-digene-1",
+          "batchNumber": "DG20-2602",
+          "daysToExpiry": 140,
+          "quantity": 19,
+          "purchasePrice": 98.00,
+          "supplierName": "Gomti Medico Agencies"
+        }
+      ]
     },
     {
       "id": "med-glycomet-500",
       "name": "Glycomet-SR 500 Tablet",
-      "generic": "Metformin Hydrochloride 500 mg SR",
-      "brand": "Glycomet",
+      "genericName": "Metformin Hydrochloride 500 mg SR",
+      "brandName": "Glycomet",
       "manufacturer": "USV Pvt Ltd",
       "category": "Anti-Diabetic",
-      "pack": "Strip of 20 Tablets",
+      "packSize": "Strip of 20 Tablets",
       "composition": "Metformin Hydrochloride IP 500 mg (Sustained Release)",
       "barcode": "8901234500066",
-      "rx": true,
-      "inStock": true,
-      "qty": 88,
-      "ptr": 34.40,
-      "ptc": 43.00
+      "requiresPrescription": true,
+      "defaultPtr": 34.40,
+      "defaultPtc": 43.00,
+      "batches": [
+        {
+          "id": "bat-gly-1",
+          "batchNumber": "GL50-2605",
+          "daysToExpiry": 260,
+          "quantity": 88,
+          "purchasePrice": 28.00,
+          "supplierName": "Awadh Healthcare Supply"
+        }
+      ]
     },
     {
-      "id": "med-atorva-10",
-      "name": "Atorva 10 Tablet",
-      "generic": "Atorvastatin 10 mg",
-      "brand": "Atorva",
-      "manufacturer": "Zydus Lifesciences Ltd",
-      "category": "Cardiac & Lipid Lowering",
-      "pack": "Strip of 15 Tablets",
-      "composition": "Atorvastatin Calcium IP eq. to Atorvastatin 10 mg",
-      "barcode": "8901234500073",
-      "rx": true,
-      "inStock": true,
-      "qty": 51,
-      "ptr": 79.20,
-      "ptc": 99.00
-    },
-    {
-      "id": "med-cetzine-10",
-      "name": "Cetzine 10 Tablet",
-      "generic": "Cetirizine Hydrochloride 10 mg",
-      "brand": "Cetzine",
-      "manufacturer": "Dr. Reddy's Laboratories Ltd",
-      "category": "Anti-Allergic",
-      "pack": "Strip of 10 Tablets",
-      "composition": "Cetirizine Hydrochloride IP 10 mg",
-      "barcode": "8901234500080",
-      "rx": false,
-      "inStock": true,
-      "qty": 112,
-      "ptr": 16.50,
-      "ptc": 20.60
-    },
-    {
-      "id": "med-electral-ors",
-      "name": "Electral ORS Powder",
-      "generic": "Oral Rehydration Salts (WHO Formula)",
-      "brand": "Electral",
-      "manufacturer": "FDC Ltd",
-      "category": "Electrolytes & Hydration",
-      "pack": "Sachet of 21.8 g",
-      "composition": "Sodium Chloride, Potassium Chloride, Sodium Citrate, Dextrose Anhydrous",
-      "barcode": "8901234500097",
-      "rx": false,
-      "inStock": true,
-      "qty": 76,
-      "ptr": 17.80,
-      "ptc": 22.25
-    },
-    {
-      "id": "med-cefixime-200",
-      "name": "Taxim-O 200 Tablet",
-      "generic": "Cefixime 200 mg",
-      "brand": "Taxim-O",
-      "manufacturer": "Alkem Laboratories Ltd",
-      "category": "Antibiotic",
-      "pack": "Strip of 10 Tablets",
-      "composition": "Cefixime Trihydrate IP eq. to Anhydrous Cefixime 200 mg",
-      "barcode": "8901234500103",
-      "rx": true,
-      "inStock": false,
-      "qty": 0,
-      "ptr": 86.00,
-      "ptc": 107.50
-    },
-    {
-      "id": "med-zincovit",
-      "name": "Zincovit Tablet",
-      "generic": "Multivitamin & Multimineral with Zinc",
-      "brand": "Zincovit",
-      "manufacturer": "Apex Laboratories Pvt Ltd",
-      "category": "Vitamins & Supplements",
-      "pack": "Strip of 15 Tablets",
-      "composition": "Vitamin C, B-Complex, Zinc Sulphate, Grape Seed Extract",
-      "barcode": "8901234500110",
-      "rx": false,
-      "inStock": false,
-      "qty": 0,
-      "ptr": 88.00,
-      "ptc": 110.00
-    },
-    {
-      "id": "med-shelcal-500",
-      "name": "Shelcal 500 Tablet",
-      "generic": "Elemental Calcium 500 mg + Vitamin D3 250 IU",
-      "brand": "Shelcal",
-      "manufacturer": "Torrent Pharmaceuticals Ltd",
-      "category": "Vitamins & Supplements",
-      "pack": "Strip of 15 Tablets",
-      "composition": "Calcium Carbonate (from Oyster Shell) 500 mg + Cholecalciferol 250 IU",
-      "barcode": "8901234500127",
-      "rx": false,
-      "inStock": true,
-      "qty": 39,
-      "ptr": 115.20,
-      "ptc": 144.00
+      "id": "med-janumet-50-500",
+      "name": "Janumet 50/500 Tablet",
+      "genericName": "Sitagliptin 50 mg + Metformin 500 mg",
+      "brandName": "Janumet",
+      "manufacturer": "MSD Pharmaceuticals Pvt Ltd",
+      "category": "Anti-Diabetic",
+      "packSize": "Strip of 15 Tablets",
+      "composition": "Sitagliptin Phosphate Monohydrate 50 mg + Metformin HCl 500 mg",
+      "barcode": "8901234500196",
+      "requiresPrescription": true,
+      "defaultPtr": 268.00,
+      "defaultPtc": 335.00,
+      "batches": [
+        {
+          "id": "bat-jan-1",
+          "batchNumber": "JM50-2609",
+          "daysToExpiry": 185,
+          "quantity": 22,
+          "purchasePrice": 230.00,
+          "supplierName": "Lucknow Pharma Distributors"
+        }
+      ]
     },
     {
       "id": "med-lantus-pen",
       "name": "Lantus SoloStar 100 IU/ml Pen",
-      "generic": "Insulin Glargine 100 IU/ml",
-      "brand": "Lantus",
+      "genericName": "Insulin Glargine 100 IU/ml",
+      "brandName": "Lantus",
       "manufacturer": "Sanofi India Ltd",
       "category": "Anti-Diabetic",
-      "pack": "3 ml Pre-filled Pen",
+      "packSize": "3 ml Pre-filled Pen",
       "composition": "Insulin Glargine IP 100 IU/ml (Cold Chain)",
       "barcode": "8901234500134",
-      "rx": true,
-      "inStock": true,
-      "qty": 8,
-      "ptr": 532.00,
-      "ptc": 665.00
+      "requiresPrescription": true,
+      "defaultPtr": 532.00,
+      "defaultPtc": 665.00,
+      "batches": [
+        {
+          "id": "bat-lan-1",
+          "batchNumber": "LN10-2603",
+          "daysToExpiry": 120,
+          "quantity": 8,
+          "purchasePrice": 465.00,
+          "supplierName": "ColdChain BioMed Lucknow"
+        }
+      ]
+    },
+    {
+      "id": "med-atorva-10",
+      "name": "Atorva 10 Tablet",
+      "genericName": "Atorvastatin 10 mg",
+      "brandName": "Atorva",
+      "manufacturer": "Zydus Lifesciences Ltd",
+      "category": "Cardiac & Lipid Lowering",
+      "packSize": "Strip of 15 Tablets",
+      "composition": "Atorvastatin Calcium IP eq. to Atorvastatin 10 mg",
+      "barcode": "8901234500073",
+      "requiresPrescription": true,
+      "defaultPtr": 79.20,
+      "defaultPtc": 99.00,
+      "batches": [
+        {
+          "id": "bat-ator-1",
+          "batchNumber": "AT10-2606",
+          "daysToExpiry": 245,
+          "quantity": 51,
+          "purchasePrice": 64.00,
+          "supplierName": "Gomti Medico Agencies"
+        }
+      ]
+    },
+    {
+      "id": "med-telma-40",
+      "name": "Telma 40 Tablet",
+      "genericName": "Telmisartan 40 mg",
+      "brandName": "Telma",
+      "manufacturer": "Glenmark Pharmaceuticals Ltd",
+      "category": "Cardiac & Lipid Lowering",
+      "packSize": "Strip of 15 Tablets",
+      "composition": "Telmisartan IP 40 mg",
+      "barcode": "8901234500202",
+      "requiresPrescription": true,
+      "defaultPtr": 176.00,
+      "defaultPtc": 220.00,
+      "batches": [
+        {
+          "id": "bat-telma-1",
+          "batchNumber": "TM40-2604",
+          "daysToExpiry": 205,
+          "quantity": 40,
+          "purchasePrice": 144.00,
+          "supplierName": "Awadh Healthcare Supply"
+        }
+      ]
+    },
+    {
+      "id": "med-ecosprin-75",
+      "name": "Ecosprin 75 Tablet",
+      "genericName": "Aspirin 75 mg",
+      "brandName": "Ecosprin",
+      "manufacturer": "USV Pvt Ltd",
+      "category": "Cardiac & Lipid Lowering",
+      "packSize": "Strip of 14 Tablets",
+      "composition": "Aspirin IP 75 mg (Gastro-resistant)",
+      "barcode": "8901234500219",
+      "requiresPrescription": true,
+      "defaultPtr": 4.80,
+      "defaultPtc": 6.00,
+      "batches": [
+        {
+          "id": "bat-eco-1",
+          "batchNumber": "EC75-2608",
+          "daysToExpiry": 330,
+          "quantity": 135,
+          "purchasePrice": 3.80,
+          "supplierName": "Awadh Healthcare Supply"
+        }
+      ]
+    },
+    {
+      "id": "med-cetzine-10",
+      "name": "Cetzine 10 Tablet",
+      "genericName": "Cetirizine Hydrochloride 10 mg",
+      "brandName": "Cetzine",
+      "manufacturer": "Dr. Reddy's Laboratories Ltd",
+      "category": "Anti-Allergic",
+      "packSize": "Strip of 10 Tablets",
+      "composition": "Cetirizine Hydrochloride IP 10 mg",
+      "barcode": "8901234500080",
+      "requiresPrescription": false,
+      "defaultPtr": 16.50,
+      "defaultPtc": 20.60,
+      "batches": [
+        {
+          "id": "bat-cet-1",
+          "batchNumber": "CZ10-2605",
+          "daysToExpiry": 275,
+          "quantity": 112,
+          "purchasePrice": 13.00,
+          "supplierName": "Lucknow Pharma Distributors"
+        }
+      ]
     },
     {
       "id": "med-montair-lc",
       "name": "Montair LC Tablet",
-      "generic": "Montelukast 10 mg + Levocetirizine 5 mg",
-      "brand": "Montair LC",
+      "genericName": "Montelukast 10 mg + Levocetirizine 5 mg",
+      "brandName": "Montair LC",
       "manufacturer": "Cipla Ltd",
       "category": "Respiratory & Anti-Allergic",
-      "pack": "Strip of 15 Tablets",
+      "packSize": "Strip of 15 Tablets",
       "composition": "Montelukast Sodium IP 10 mg + Levocetirizine Hydrochloride IP 5 mg",
       "barcode": "8901234500141",
-      "rx": true,
-      "inStock": true,
-      "qty": 34,
-      "ptr": 184.00,
-      "ptc": 230.00
+      "requiresPrescription": true,
+      "defaultPtr": 184.00,
+      "defaultPtc": 230.00,
+      "batches": [
+        {
+          "id": "bat-mon-1",
+          "batchNumber": "MLC-2602",
+          "daysToExpiry": 150,
+          "quantity": 34,
+          "purchasePrice": 152.00,
+          "supplierName": "Gomti Medico Agencies"
+        }
+      ]
+    },
+    {
+      "id": "med-asthalin-inhaler",
+      "name": "Asthalin 100 mcg Inhaler",
+      "genericName": "Salbutamol 100 mcg",
+      "brandName": "Asthalin",
+      "manufacturer": "Cipla Ltd",
+      "category": "Respiratory & Anti-Allergic",
+      "packSize": "200 Metered Doses Inhaler",
+      "composition": "Salbutamol Sulphate IP eq. to Salbutamol 100 mcg per actuation",
+      "barcode": "8901234500226",
+      "requiresPrescription": true,
+      "defaultPtr": 134.40,
+      "defaultPtc": 168.00,
+      "batches": [
+        {
+          "id": "bat-ast-1",
+          "batchNumber": "AS10-2607",
+          "daysToExpiry": 250,
+          "quantity": 16,
+          "purchasePrice": 112.00,
+          "supplierName": "Gomti Medico Agencies"
+        }
+      ]
+    },
+    {
+      "id": "med-benadryl-syrup",
+      "name": "Benadryl Cough Formula Syrup",
+      "genericName": "Diphenhydramine + Ammonium Chloride + Sodium Citrate",
+      "brandName": "Benadryl",
+      "manufacturer": "Kenvue India Ltd",
+      "category": "Respiratory & Anti-Allergic",
+      "packSize": "Bottle of 150 ml",
+      "composition": "Diphenhydramine HCl 14.08 mg + Ammonium Chloride 138 mg / 5 ml",
+      "barcode": "8901234500233",
+      "requiresPrescription": false,
+      "defaultPtr": 112.00,
+      "defaultPtc": 140.00,
+      "batches": [
+        {
+          "id": "bat-ben-1",
+          "batchNumber": "BN15-2601",
+          "daysToExpiry": 19,
+          "quantity": 14,
+          "purchasePrice": 94.00,
+          "supplierName": "Lucknow Pharma Distributors"
+        }
+      ]
+    },
+    {
+      "id": "med-electral-ors",
+      "name": "Electral ORS Powder",
+      "genericName": "Oral Rehydration Salts (WHO Formula)",
+      "brandName": "Electral",
+      "manufacturer": "FDC Ltd",
+      "category": "Electrolytes & Hydration",
+      "packSize": "Sachet of 21.8 g",
+      "composition": "Sodium Chloride, Potassium Chloride, Sodium Citrate, Dextrose Anhydrous",
+      "barcode": "8901234500097",
+      "requiresPrescription": false,
+      "defaultPtr": 17.80,
+      "defaultPtc": 22.25,
+      "batches": [
+        {
+          "id": "bat-ors-1",
+          "batchNumber": "EL21-2608",
+          "daysToExpiry": 340,
+          "quantity": 76,
+          "purchasePrice": 14.00,
+          "supplierName": "Awadh Healthcare Supply"
+        }
+      ]
+    },
+    {
+      "id": "med-shelcal-500",
+      "name": "Shelcal 500 Tablet",
+      "genericName": "Elemental Calcium 500 mg + Vitamin D3 250 IU",
+      "brandName": "Shelcal",
+      "manufacturer": "Torrent Pharmaceuticals Ltd",
+      "category": "Vitamins & Supplements",
+      "packSize": "Strip of 15 Tablets",
+      "composition": "Calcium Carbonate (from Oyster Shell) 500 mg + Cholecalciferol 250 IU",
+      "barcode": "8901234500127",
+      "requiresPrescription": false,
+      "defaultPtr": 115.20,
+      "defaultPtc": 144.00,
+      "batches": [
+        {
+          "id": "bat-shl-1",
+          "batchNumber": "SH50-2604",
+          "daysToExpiry": 215,
+          "quantity": 39,
+          "purchasePrice": 94.00,
+          "supplierName": "Lucknow Pharma Distributors"
+        }
+      ]
+    },
+    {
+      "id": "med-zincovit",
+      "name": "Zincovit Tablet",
+      "genericName": "Multivitamin & Multimineral with Zinc",
+      "brandName": "Zincovit",
+      "manufacturer": "Apex Laboratories Pvt Ltd",
+      "category": "Vitamins & Supplements",
+      "packSize": "Strip of 15 Tablets",
+      "composition": "Vitamin C, B-Complex, Zinc Sulphate, Grape Seed Extract",
+      "barcode": "8901234500110",
+      "requiresPrescription": false,
+      "defaultPtr": 88.00,
+      "defaultPtc": 110.00,
+      "batches": [
+        {
+          "id": "bat-zin-1",
+          "batchNumber": "ZN15-2510",
+          "daysToExpiry": 90,
+          "quantity": 0,
+          "purchasePrice": 70.00,
+          "supplierName": "Gomti Medico Agencies"
+        }
+      ]
+    },
+    {
+      "id": "med-neurobion-forte",
+      "name": "Neurobion Forte Tablet",
+      "genericName": "Vitamin B-Complex with B12",
+      "brandName": "Neurobion",
+      "manufacturer": "Procter & Gamble Health Ltd",
+      "category": "Vitamins & Supplements",
+      "packSize": "Strip of 30 Tablets",
+      "composition": "Thiamine, Pyridoxine, Cyanocobalamin, Nicotinamide",
+      "barcode": "8901234500240",
+      "requiresPrescription": false,
+      "defaultPtr": 33.40,
+      "defaultPtc": 41.75,
+      "batches": [
+        {
+          "id": "bat-neu-1",
+          "batchNumber": "NF30-2606",
+          "daysToExpiry": 280,
+          "quantity": 83,
+          "purchasePrice": 27.00,
+          "supplierName": "Lucknow Pharma Distributors"
+        }
+      ]
+    },
+    {
+      "id": "med-betadine-ointment",
+      "name": "Betadine 10% Standardised Solution",
+      "genericName": "Povidone-Iodine 10% w/v",
+      "brandName": "Betadine",
+      "manufacturer": "Win-Medicare Pvt Ltd",
+      "category": "Antiseptic & Dermatology",
+      "packSize": "Bottle of 100 ml",
+      "composition": "Povidone-Iodine IP 10% w/v",
+      "barcode": "8901234500257",
+      "requiresPrescription": false,
+      "defaultPtr": 108.00,
+      "defaultPtc": 135.00,
+      "batches": [
+        {
+          "id": "bat-bet-1",
+          "batchNumber": "BT10-2603",
+          "daysToExpiry": 300,
+          "quantity": 28,
+          "purchasePrice": 89.00,
+          "supplierName": "Awadh Healthcare Supply"
+        }
+      ]
+    },
+    {
+      "id": "med-thyronorm-50",
+      "name": "Thyronorm 50 mcg Tablet",
+      "genericName": "Levothyroxine Sodium 50 mcg",
+      "brandName": "Thyronorm",
+      "manufacturer": "Abbott India Ltd",
+      "category": "Endocrine & Thyroid",
+      "packSize": "Bottle of 120 Tablets",
+      "composition": "Thyroxine Sodium IP 50 mcg",
+      "barcode": "8901234500264",
+      "requiresPrescription": true,
+      "defaultPtr": 162.40,
+      "defaultPtc": 203.00,
+      "batches": [
+        {
+          "id": "bat-thy-1",
+          "batchNumber": "TH50-2605",
+          "daysToExpiry": 175,
+          "quantity": 31,
+          "purchasePrice": 136.00,
+          "supplierName": "Lucknow Pharma Distributors"
+        }
+      ]
     }
   ]
 }
