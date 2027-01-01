@@ -64,5 +64,95 @@
     "seen": 1798790467.2778199,
     "ast_hash": "ce06c60f501264791ac8badedbd2ec57",
     "semantic_hash": ""
+  },
+  "firebase/seed/sample_data.json": {
+    "mtime": 1798791815.9770522,
+    "seen": 1798791913.548461,
+    "ast_hash": "08b6aa8d8eeec56c296f63e06a5e99a8",
+    "semantic_hash": ""
+  },
+  "firebase/seed/seed_sample.mjs": {
+    "mtime": 1798791815.9903262,
+    "seen": 1798791913.548463,
+    "ast_hash": "3d54e9646a0a193d58cb14ae345405aa",
+    "semantic_hash": ""
+  },
+  "web/package.json": {
+    "mtime": 1798791713.9512744,
+    "seen": 1798791913.548464,
+    "ast_hash": "363f26ccab402c15c941db7856b91abf",
+    "semantic_hash": ""
+  },
+  "web/src/cache.js": {
+    "mtime": 1798791737.5471575,
+    "seen": 1798791913.548465,
+    "ast_hash": "d0521811ac98abffc48d03f5b7da5ab3",
+    "semantic_hash": ""
+  },
+  "web/src/firebase.js": {
+    "mtime": 1798791737.5356333,
+    "seen": 1798791913.548467,
+    "ast_hash": "954283c3641a3743f8965f838fc8ad31",
+    "semantic_hash": ""
+  },
+  "web/src/format.js": {
+    "mtime": 1798791737.5729053,
+    "seen": 1798791913.5484679,
+    "ast_hash": "a23522cdc0979f272dc70cb07ab7332b",
+    "semantic_hash": ""
+  },
+  "web/src/main.js": {
+    "mtime": 1798791785.4352422,
+    "seen": 1798791913.548469,
+    "ast_hash": "7ad2823d822c4ca22076b17bd00714a5",
+    "semantic_hash": ""
+  },
+  "web/src/render.js": {
+    "mtime": 1798791785.4227748,
+    "seen": 1798791913.54847,
+    "ast_hash": "96d4f24df7819accb6f1c5dd7a3ac59a",
+    "semantic_hash": ""
+  },
+  "web/src/search.js": {
+    "mtime": 1798791737.5605717,
+    "seen": 1798791913.5484722,
+    "ast_hash": "f5bbc1062f496f1504959457668f4395",
+    "semantic_hash": ""
+  },
+  "web/test/search.test.mjs": {
+    "mtime": 1798791831.9037144,
+    "seen": 1798791913.5484731,
+    "ast_hash": "5c84786c2021a37d95358828752a25f2",
+    "semantic_hash": ""
+  },
+  "web/vite.config.js": {
+    "mtime": 1798791713.9775612,
+    "seen": 1798791913.548474,
+    "ast_hash": "14bb0586c47e9c1f90723db5a1f9ff67",
+    "semantic_hash": ""
+  },
+  "web/index.html": {
+    "mtime": 1798791713.9883766,
+    "seen": 1798791913.5484889,
+    "ast_hash": "5588b067875857291796c6e73d3f711d",
+    "semantic_hash": ""
+  },
+  "web/public/assets/favicon.svg": {
+    "mtime": 1798791785.4692187,
+    "seen": 1798791913.54849,
+    "ast_hash": "2e2900d09d8ad55f5bb4571fc2f4d79c",
+    "semantic_hash": ""
+  },
+  "web/public/assets/logo-placeholder.svg": {
+    "mtime": 1798791785.4807186,
+    "seen": 1798791913.548491,
+    "ast_hash": "849abdb04a9d74024c1fd49baf1240f0",
+    "semantic_hash": ""
+  },
+  "web/public/assets/pharmacist-placeholder.svg": {
+    "mtime": 1798791785.4949734,
+    "seen": 1798791913.548492,
+    "ast_hash": "47554da76722972370c228576df9a03a",
+    "semantic_hash": ""
   }
 }

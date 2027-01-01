@@ -1,0 +1,68 @@
+{
+  ".agents/rules/graphify.md": {
+    "mtime": 1798789786.382033,
+    "seen": 1798790105.09263,
+    "ast_hash": "f1e53ecc9194573d3c28fc116c743a2e",
+    "semantic_hash": "f1e53ecc9194573d3c28fc116c743a2e"
+  },
+  ".agents/rules/project-rules.md": {
+    "mtime": 1798789910.863296,
+    "seen": 1798790105.092642,
+    "ast_hash": "cb7cae9d310f3892928188d3713ba010",
+    "semantic_hash": "cb7cae9d310f3892928188d3713ba010"
+  },
+  ".agents/workflows/graphify.md": {
+    "mtime": 1798789786.3826132,
+    "seen": 1798790105.092646,
+    "ast_hash": "6d73634a678cf1e1c71930adf80bd1f0",
+    "semantic_hash": "6d73634a678cf1e1c71930adf80bd1f0"
+  },
+  "README.md": {
+    "mtime": 1798789910.9072993,
+    "seen": 1798790105.0926468,
+    "ast_hash": "40339d14054e6a8f1f017cc4b77ca3cb",
+    "semantic_hash": "40339d14054e6a8f1f017cc4b77ca3cb"
+  },
+  "docs/ARCHITECTURE_AND_DATA_MODEL.md": {
+    "mtime": 1798790358.733254,
+    "seen": 1798790467.277833,
+    "ast_hash": "4bc6023598044106ff44ac422660eb4c",
+    "semantic_hash": ""
+  },
+  "docs/BOUNDARIES_AND_COMPLIANCE.md": {
+    "mtime": 1798789910.8790114,
+    "seen": 1798790105.09265,
+    "ast_hash": "bbbdba5005301dd5fb6311ffb8d85b06",
+    "semantic_hash": "bbbdba5005301dd5fb6311ffb8d85b06"
+  },
+  "docs/DEPLOYMENT_AND_HANDOVER.md": {
+    "mtime": 1798789910.899649,
+    "seen": 1798790105.092652,
+    "ast_hash": "71d3bfa66900d7fb37a82ba646004447",
+    "semantic_hash": "71d3bfa66900d7fb37a82ba646004447"
+  },
+  "docs/PROJECT_SPEC.md": {
+    "mtime": 1798790358.7076569,
+    "seen": 1798790467.277838,
+    "ast_hash": "7999581f238351564e0636af7732f625",
+    "semantic_hash": ""
+  },
+  "config/store_config.example.json": {
+    "mtime": 1798790385.3056357,
+    "seen": 1798790467.277812,
+    "ast_hash": "b3806dee801f384cbe40ac86d9313463",
+    "semantic_hash": ""
+  },
+  "firebase/firebase.json": {
+    "mtime": 1798790775.7162623,
+    "seen": 1798790962.930269,
+    "ast_hash": "233514d95980608ddf62132eb3c8d194",
+    "semantic_hash": ""
+  },
+  "firebase/firestore.indexes.json": {
+    "mtime": 1798790371.6966472,
+    "seen": 1798790467.2778199,
+    "ast_hash": "ce06c60f501264791ac8badedbd2ec57",
+    "semantic_hash": ""
+  }
+}

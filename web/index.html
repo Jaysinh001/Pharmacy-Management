@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Search available medicines, exact unit stock quantities, prescription requirements, and pharmacy regulatory compliance details.">
+  <title>Medicine Stock &amp; Pharmacy Information</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/src/styles/main.css">
+</head>
+<body>
+  <a href="#medicine-search-input" class="skip-link visually-hidden">Skip to medicine search</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <img
+          id="store-logo"
+          class="store-logo"
+          src="/assets/logo-placeholder.svg"
+          alt=""
+          width="48"
+          height="48"
+          fetchpriority="high"
+        >
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 id="pharmacy-name" class="pharmacy-name">Loading Pharmacy…</h1>
+            <span id="store-mode-badge" class="mode-badge" hidden></span>
+          </div>
+          <p id="pharmacy-subtitle" class="pharmacy-subtitle"></p>
+        </div>
+      </div>
+
+      <nav class="header-nav" aria-label="Primary">
+        <ul>
+          <li><a href="#catalog-section">Medicine Search</a></li>
+          <li><a href="#compliance-section">Licence &amp; Pharmacist</a></li>
+          <li><a href="#return-policy-section">Return Policy</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div id="store-banner" class="store-banner" role="note" hidden>
+      <div class="container">
+        <p id="store-banner-text"></p>
+      </div>
+    </div>
+
+    <div class="status-strip">
+      <div class="container status-strip-inner">
+        <p class="last-updated-text">
+          <strong>Stock List Last Updated:</strong>
+          <time id="last-updated-value">—</time>
+          <span id="cache-status-badge" class="cache-pill" title="Cached locally to save mobile data"></span>
+        </p>
+        <button id="refresh-snapshot-btn" type="button" class="btn-secondary btn-compact">
+          Check for Updates
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-layout">
+    <div id="network-alert" class="alert-banner alert-warning" role="status" hidden>
+      <span aria-hidden="true">⚠</span>
+      <p id="network-alert-text"></p>
+      <button id="retry-fetch-btn" type="button" class="btn-secondary btn-compact" hidden>Retry</button>
+    </div>
+
+    <section class="rx-notice-banner" aria-labelledby="rx-notice-heading">
+      <div class="rx-notice-icon" aria-hidden="true">Rx</div>
+      <div class="rx-notice-body">
+        <h2 id="rx-notice-heading">Browse-Only Medicine Availability &amp; Prescription Policy</h2>
+        <p>
+          Medicines tagged <strong>Rx / Prescription Required</strong> can only be dispensed at the
+          pharmacy billing counter upon presenting a valid medical prescription. Online ordering,
+          delivery, and prescription upload are not offered.
+        </p>
+      </div>
+    </section>
+
+    <section id="catalog-section" class="catalog-section" aria-labelledby="catalog-heading">
+      <h2 id="catalog-heading" class="visually-hidden">Search Medicine Stock</h2>
+
+      <search class="search-panel">
+        <form id="search-form" class="search-form" action="#catalog-section" method="GET">
+          <div class="search-input-group">
+            <label for="medicine-search-input" class="search-label">
+              Search medicines by name, generic salt, brand, manufacturer, category, pack, or barcode
+            </label>
+            <div class="search-box-row">
+              <input
+                id="medicine-search-input"
+                name="q"
+                type="search"
+                class="search-input"
+                placeholder="e.g. Paracetamol 500, Cipla, Azithromycin, 890123…"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                enterkeyhint="search"
+              >
+              <button id="clear-search-btn" type="button" class="btn-secondary" hidden>Clear</button>
+            </div>
+          </div>
+
+          <div class="filters-row">
+            <fieldset class="filter-fieldset">
+              <legend>Stock Status</legend>
+              <div class="radio-pills">
+                <label class="pill-option">
+                  <input type="radio" name="stockFilter" value="all" checked>
+                  <span>All</span>
+                </label>
+                <label class="pill-option">
+                  <input type="radio" name="stockFilter" value="in_stock">
+                  <span>In Stock</span>
+                </label>
+                <label class="pill-option">
+                  <input type="radio" name="stockFilter" value="out_of_stock">
+                  <span>Out of Stock</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="filter-fieldset">
+              <legend>Dispensing Type</legend>
+              <div class="radio-pills">
+                <label class="pill-option">
+                  <input type="radio" name="rxFilter" value="all" checked>
+                  <span>All</span>
+                </label>
+                <label class="pill-option">
+                  <input type="radio" name="rxFilter" value="rx">
+                  <span>Rx Required</span>
+                </label>
+                <label class="pill-option">
+                  <input type="radio" name="rxFilter" value="otc">
+                  <span>Non-Rx</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="category-filter-group">
+              <label for="category-filter">Category</label>
+              <select id="category-filter" name="category" class="select-input">
+                <option value="">All Categories</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </search>
+
+      <div class="results-bar">
+        <p id="results-summary" class="results-summary" aria-live="polite" aria-atomic="true">
+          Loading medicine catalog…
+        </p>
+        <p id="disclosure-mode-note" class="disclosure-note"></p>
+      </div>
+
+      <div id="loading-skeleton" class="medicine-grid" aria-hidden="true">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+
+      <ul id="medicine-results" class="medicine-grid" role="list" hidden></ul>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <h3 id="empty-state-title">No matching medicines found</h3>
+        <p id="empty-state-message">Try a different medicine name, generic salt, manufacturer, or clear your filters.</p>
+        <button id="reset-filters-btn" type="button" class="btn-primary">Reset Search &amp; Filters</button>
+      </div>
+
+      <div id="load-more-wrap" class="load-more-wrap" hidden>
+        <button id="load-more-btn" type="button" class="btn-secondary">Show More Results</button>
+      </div>
+    </section>
+
+    <section id="compliance-section" class="compliance-section" aria-labelledby="compliance-heading">
+      <div class="section-header">
+        <h2 id="compliance-heading">Pharmacy Licence &amp; Pharmacist Credentials</h2>
+        <span class="circular-ref">UP Circular FSDA/OC/2026-27/3208</span>
+      </div>
+
+      <div class="compliance-grid">
+        <article class="info-card">
+          <h3>Registered Pharmacy &amp; Drug Licence Details</h3>
+          <dl class="detail-list">
+            <div>
+              <dt>Pharmacy Name</dt>
+              <dd id="comp-pharmacy-name">—</dd>
+            </div>
+            <div>
+              <dt>Registered Entity</dt>
+              <dd id="comp-registered-name">—</dd>
+            </div>
+            <div>
+              <dt>Licence Holder</dt>
+              <dd id="comp-licence-holder">—</dd>
+            </div>
+            <div>
+              <dt>Form 20 Licence No.</dt>
+              <dd id="comp-form20">—</dd>
+            </div>
+            <div>
+              <dt>Form 21 Licence No.</dt>
+              <dd id="comp-form21">—</dd>
+            </div>
+            <div>
+              <dt>Address</dt>
+              <dd id="comp-address">—</dd>
+            </div>
+            <div>
+              <dt>Contact Phone</dt>
+              <dd id="comp-phone">—</dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd id="comp-email">—</dd>
+            </div>
+            <div id="comp-hours-row" hidden>
+              <dt>Working Hours</dt>
+              <dd id="comp-hours">—</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="info-card pharmacist-card">
+          <h3>Registered Pharmacist</h3>
+          <div class="pharmacist-profile">
+            <img
+              id="pharmacist-photo"
+              class="pharmacist-photo"
+              src="/assets/pharmacist-placeholder.svg"
+              alt="Registered Pharmacist portrait"
+              width="112"
+              height="112"
+              loading="lazy"
+            >
+            <dl class="detail-list">
+              <div>
+                <dt>Pharmacist Name</dt>
+                <dd id="comp-pharmacist-name">—</dd>
+              </div>
+              <div>
+                <dt>UP Pharmacy Council Reg. No.</dt>
+                <dd id="comp-pharmacist-reg">—</dd>
+              </div>
+              <div>
+                <dt>Disclosure Mode</dt>
+                <dd id="comp-store-mode">—</dd>
+              </div>
+              <div>
+                <dt>Stock List Last Updated</dt>
+                <dd id="comp-last-updated">—</dd>
+              </div>
+            </dl>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="return-policy-section" class="policy-section" aria-labelledby="return-policy-heading">
+      <article class="info-card">
+        <h2 id="return-policy-heading">Return &amp; Exchange Policy</h2>
+        <p id="return-policy-text" class="policy-text">Loading return policy…</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p id="footer-store-line">—</p>
+      <p class="footer-meta">
+        Public browse-only stock availability portal • Data cached locally for up to
+        <span id="footer-cache-hours">24</span> hours to support low-bandwidth access.
+      </p>
+    </div>
+  </footer>
+
+  <dialog id="medicine-dialog" class="medicine-dialog" closedby="any" aria-labelledby="dialog-med-name">
+    <div class="dialog-header">
+      <div>
+        <h2 id="dialog-med-name">Medicine Details</h2>
+        <p id="dialog-med-generic" class="dialog-subtitle"></p>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="btn-icon" aria-label="Close medicine details">✕</button>
+      </form>
+    </div>
+
+    <div id="dialog-badges" class="badge-row"></div>
+
+    <div id="dialog-rx-warning" class="dialog-rx-warning" hidden>
+      <strong>Prescription Required (Rx):</strong>
+      This medicine can only be dispensed at the pharmacy counter upon presenting a valid medical prescription.
+    </div>
+
+    <dl id="dialog-details-list" class="detail-list dialog-details"></dl>
+
+    <footer class="dialog-footer">
+      <form method="dialog">
+        <button type="submit" class="btn-primary">Close</button>
+      </form>
+    </footer>
+  </dialog>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
