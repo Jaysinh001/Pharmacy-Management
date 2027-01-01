@@ -1,25 +1,31 @@
 import 'package:flutter/material.dart';
+import '../core/app_theme.dart';
 import '../core/formatters.dart';
 import '../models/app_user.dart';
 import '../models/inventory_batch.dart';
-import '../models/product.dart';
-import '../models/return_record.dart';
-import '../services/inventory_service.dart';
 import '../services/returns_service.dart';
+import '../state/admin_data_store.dart';
+import 'widgets/motion_primitives.dart';
+import 'widgets/status_badges.dart';
 
 class ReturnsScreen extends StatefulWidget {
   final AppUser user;
+  final AdminDataStore dataStore;
 
-  const ReturnsScreen({super.key, required this.user});
+  const ReturnsScreen({
+    super.key,
+    required this.user,
+    required this.dataStore,
+  });
 
   @override
   State<ReturnsScreen> createState() => _ReturnsScreenState();
 }
 
 class _ReturnsScreenState extends State<ReturnsScreen> {
-  final _inventoryService = InventoryService();
   final _returnsService = ReturnsService();
   final _formKey = GlobalKey<FormState>();
+  final _shakeCtrl = SoftShakeController();
   final _qtyCtrl = TextEditingController(text: '1');
   final _reasonCtrl = TextEditingController();
   final _amountCtrl = TextEditingController(text: '0');
@@ -28,19 +34,22 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
   bool _restock = true;
   String? _selectedProductId;
   String? _selectedBatchId;
-  bool _submitting = false;
+  String _historyQuery = '';
 
   @override
   void dispose() {
+    _shakeCtrl.dispose();
     _qtyCtrl.dispose();
     _reasonCtrl.dispose();
     _amountCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _submit(InventoryBatch batch) async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() => _submitting = true);
+  Future<bool> _submit(InventoryBatch? batch) async {
+    if (!(_formKey.currentState?.validate() ?? false) || batch == null) {
+      _shakeCtrl.shake();
+      return false;
+    }
     try {
       await _returnsService.processReturn(
         returnType: _returnType,
@@ -56,210 +65,321 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
       _amountCtrl.text = '0';
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Return recorded and stock/audit updated.')),
+          const SnackBar(
+              content: Text('Return recorded and stock/audit updated.')),
         );
       }
+      return true;
     } catch (e) {
+      _shakeCtrl.shake();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Return failed: $e')),
         );
       }
-    } finally {
-      if (mounted) setState(() => _submitting = false);
+      return false;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<List<Product>>(
-      stream: _inventoryService.streamProducts(),
-      builder: (context, prodSnap) {
-        final products = prodSnap.data ?? const <Product>[];
-        final productMap = {for (final p in products) p.id: p};
+    final tokens = context.pharmacyColors;
 
-        return StreamBuilder<List<InventoryBatch>>(
-          stream: _inventoryService.streamAllBatches(),
-          builder: (context, batchSnap) {
-            final allBatches = batchSnap.data ?? const <InventoryBatch>[];
-            final productBatches = _selectedProductId == null
-                ? const <InventoryBatch>[]
-                : allBatches
-                    .where((b) => b.productId == _selectedProductId)
-                    .toList();
+    return AnimatedBuilder(
+      animation: widget.dataStore,
+      builder: (context, _) {
+        final store = widget.dataStore;
+        final products = store.products;
+        final productMap = store.productById;
+        final allBatches = store.batches;
+        final productBatches = _selectedProductId == null
+            ? const <InventoryBatch>[]
+            : allBatches
+                .where((b) => b.productId == _selectedProductId)
+                .toList();
 
-            InventoryBatch? activeBatch;
-            if (_selectedBatchId != null) {
-              final found = productBatches.where((b) => b.id == _selectedBatchId);
-              if (found.isNotEmpty) activeBatch = found.first;
-            }
+        InventoryBatch? activeBatch;
+        if (_selectedBatchId != null) {
+          final found =
+              productBatches.where((b) => b.id == _selectedBatchId);
+          if (found.isNotEmpty) activeBatch = found.first;
+        }
 
-            return ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Record Customer / Supplier Return',
+        final list = store.recentReturns.where((r) {
+          if (_historyQuery.trim().isEmpty) return true;
+          final q = _historyQuery.trim().toLowerCase();
+          final pName = (productMap[r.productId]?.name ?? '').toLowerCase();
+          return pName.contains(q) ||
+              r.batchNumber.toLowerCase().contains(q) ||
+              r.reason.toLowerCase().contains(q);
+        }).toList();
+
+        return ShrinkingHeadlineScaffold(
+          title: 'Returns',
+          subtitle:
+              'Process customer refunds and supplier batch returns with atomic audit logging',
+          body: LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = constraints.maxWidth >= 900;
+
+              final formPane = SoftShake(
+                controller: _shakeCtrl,
+                child: GrowingCard(
+                  animateEntrance: false,
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        DrawnUnderline(
+                          child: Text(
+                            'New Return Entry',
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
-                          const SizedBox(height: 12),
-                          SegmentedButton<String>(
-                            segments: const [
-                              ButtonSegment(
-                                value: 'customer_return',
-                                label: Text('Customer Return'),
-                              ),
-                              ButtonSegment(
-                                value: 'supplier_return',
-                                label: Text('Supplier Return'),
-                              ),
-                            ],
-                            selected: {_returnType},
-                            onSelectionChanged: (v) =>
-                                setState(() => _returnType = v.first),
-                          ),
-                          const SizedBox(height: 12),
-                          DropdownButtonFormField<String>(
-                            initialValue: _selectedProductId,
-                            decoration: const InputDecoration(labelText: 'Product *'),
-                            items: products
-                                .map((p) => DropdownMenuItem(
-                                    value: p.id, child: Text(p.name)))
-                                .toList(),
-                            onChanged: (v) => setState(() {
-                              _selectedProductId = v;
-                              _selectedBatchId = null;
-                            }),
-                            validator: (v) =>
-                                v == null ? 'Select a product' : null,
-                          ),
-                          const SizedBox(height: 10),
-                          DropdownButtonFormField<String>(
-                            initialValue: _selectedBatchId,
-                            decoration: const InputDecoration(labelText: 'Batch *'),
-                            items: productBatches
-                                .map((b) => DropdownMenuItem(
-                                      value: b.id,
-                                      child: Text(
-                                          '${b.batchNumber} (Exp ${Formatters.dateOnly(b.expiryDate)}, Qty ${b.quantity}, ${b.status})'),
-                                    ))
-                                .toList(),
-                            onChanged: (v) => setState(() => _selectedBatchId = v),
-                            validator: (v) =>
-                                v == null ? 'Select a batch' : null,
-                          ),
-                          const SizedBox(height: 10),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: TextFormField(
-                                  controller: _qtyCtrl,
-                                  keyboardType: TextInputType.number,
-                                  decoration:
-                                      const InputDecoration(labelText: 'Quantity *'),
-                                  validator: (v) {
-                                    final n = int.tryParse(v?.trim() ?? '');
-                                    return n == null || n <= 0
-                                        ? 'Enter positive integer'
-                                        : null;
-                                  },
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: TextFormField(
-                                  controller: _amountCtrl,
-                                  keyboardType:
-                                      const TextInputType.numberWithOptions(
-                                          decimal: true),
-                                  decoration: const InputDecoration(
-                                      labelText: 'Refund / Credit (₹)'),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          TextFormField(
-                            controller: _reasonCtrl,
-                            decoration: const InputDecoration(
-                                labelText: 'Reason (required for audit) *'),
-                            validator: (v) => v == null || v.trim().isEmpty
-                                ? 'Reason is required'
-                                : null,
-                          ),
-                          if (_returnType == 'customer_return')
-                            SwitchListTile(
-                              value: _restock,
-                              onChanged: (v) => setState(() => _restock = v),
-                              title: const Text(
-                                  'Restock units back to sellable batch (unopened & non-expired)'),
-                              contentPadding: EdgeInsets.zero,
+                        ),
+                        const SizedBox(height: 16),
+                        GlidingTabBar<String>(
+                          expand: true,
+                          selectedValue: _returnType,
+                          onChanged: (v) => setState(() => _returnType = v),
+                          items: const [
+                            GlidingTabItem(
+                              value: 'customer_return',
+                              label: 'Customer Return',
                             ),
-                          const SizedBox(height: 10),
-                          FilledButton.icon(
-                            onPressed: _submitting || activeBatch == null
-                                ? null
-                                : () => _submit(activeBatch!),
-                            icon: const Icon(Icons.assignment_turned_in_outlined),
-                            label: Text(
-                                _submitting ? 'Processing…' : 'Submit Return'),
+                            GlidingTabItem(
+                              value: 'supplier_return',
+                              label: 'Supplier Return',
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          initialValue: _selectedProductId,
+                          decoration: const InputDecoration(
+                              labelText: 'Medicine Product *'),
+                          items: products
+                              .map((p) => DropdownMenuItem(
+                                  value: p.id,
+                                  child: Text(p.name,
+                                      overflow: TextOverflow.ellipsis)))
+                              .toList(),
+                          onChanged: (v) => setState(() {
+                            _selectedProductId = v;
+                            _selectedBatchId = null;
+                          }),
+                          validator: (v) =>
+                              v == null ? 'Select a product' : null,
+                        ),
+                        const SizedBox(height: 10),
+                        DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          initialValue: _selectedBatchId,
+                          decoration:
+                              const InputDecoration(labelText: 'Batch *'),
+                          items: productBatches
+                              .map((b) => DropdownMenuItem(
+                                    value: b.id,
+                                    child: Text(
+                                      '${b.batchNumber} (Exp ${Formatters.dateOnly(b.expiryDate)}, Qty ${b.quantity}, ${b.status})',
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ))
+                              .toList(),
+                          onChanged: (v) =>
+                              setState(() => _selectedBatchId = v),
+                          validator: (v) =>
+                              v == null ? 'Select a batch' : null,
+                        ),
+                        const SizedBox(height: 10),
+                        ResponsiveFieldRow(
+                          breakpoint: 400,
+                          first: TextFormField(
+                            controller: _qtyCtrl,
+                            keyboardType: TextInputType.number,
+                            decoration:
+                                const InputDecoration(labelText: 'Quantity *'),
+                            validator: (v) {
+                              final n = int.tryParse(v?.trim() ?? '');
+                              return n == null || n <= 0
+                                  ? 'Enter positive integer'
+                                  : null;
+                            },
                           ),
-                        ],
-                      ),
+                          second: TextFormField(
+                            controller: _amountCtrl,
+                            keyboardType:
+                                const TextInputType.numberWithOptions(
+                                    decimal: true),
+                            decoration: const InputDecoration(
+                                labelText: 'Refund / Credit (₹)'),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        TextFormField(
+                          controller: _reasonCtrl,
+                          decoration: const InputDecoration(
+                              labelText: 'Reason (required for audit) *'),
+                          validator: (v) => v == null || v.trim().isEmpty
+                              ? 'Reason is required'
+                              : null,
+                        ),
+                        if (_returnType == 'customer_return')
+                          SwitchListTile(
+                            value: _restock,
+                            onChanged: (v) => setState(() => _restock = v),
+                            title: const Text(
+                              'Restock units back to sellable batch (unopened & non-expired)',
+                              style: TextStyle(fontSize: 13.5),
+                            ),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        const SizedBox(height: 12),
+                        TickActionButton(
+                          label: 'Submit Return',
+                          loadingLabel: 'Processing…',
+                          successLabel: 'Recorded',
+                          icon: Icons.assignment_turned_in_outlined,
+                          onPressed: () => _submit(activeBatch),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  'Recent Returns',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                StreamBuilder<List<ReturnRecord>>(
-                  stream: _returnsService.streamRecentReturns(),
-                  builder: (context, retSnap) {
-                    if (!retSnap.hasData) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    final list = retSnap.data!;
-                    if (list.isEmpty) {
-                      return const Card(
-                        child: Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Text('No returns recorded yet.'),
-                        ),
-                      );
-                    }
-                    return Column(
-                      children: list.map((r) {
-                        final pName = productMap[r.productId]?.name ?? r.productId;
-                        return Card(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          child: ListTile(
-                            title: Text(
-                                '$pName — ${r.returnType == "customer_return" ? "Customer Return" : "Supplier Return"} (${r.qty} units)'),
-                            subtitle: Text(
-                                'Batch ${r.batchNumber} • Restocked: ${r.restocked ? "Yes" : "No"} • ${r.reason} • ${Formatters.dateTime(r.createdAt)}'),
-                            trailing: Text(
-                              Formatters.currency(r.refundOrCreditAmount),
-                              style: const TextStyle(fontWeight: FontWeight.w600),
-                            ),
+              );
+
+              final historyPane = !store.returnsReady
+                  ? const GreyShapesSkeleton(rows: 4)
+                  : GrowingCard(
+                      animateEntrance: false,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SectionHeader(
+                            title: 'Recent Returns Log',
+                            subtitle: '${list.length} record(s)',
                           ),
-                        );
-                      }).toList(),
+                          const SizedBox(height: 12),
+                          TextField(
+                            decoration: const InputDecoration(
+                              hintText:
+                                  'Search returns by medicine, batch or reason',
+                              prefixIcon: Icon(Icons.search_rounded),
+                            ),
+                            onChanged: (v) =>
+                                setState(() => _historyQuery = v),
+                          ),
+                          const SizedBox(height: 14),
+                          if (list.isEmpty)
+                            GreyShapesBackdrop(
+                              child: Padding(
+                                padding: const EdgeInsets.all(28),
+                                child: Center(
+                                  child: Text(
+                                    'No returns recorded yet.',
+                                    style:
+                                        TextStyle(color: tokens.inkSecondary),
+                                  ),
+                                ),
+                              ),
+                            )
+                          else
+                            Column(
+                              children: [
+                                for (var i = 0; i < list.length; i++) ...[
+                                  if (i > 0) const Divider(),
+                                  Builder(builder: (context) {
+                                    final r = list[i];
+                                    final pName =
+                                        productMap[r.productId]?.name ??
+                                            r.productId;
+                                    final isCust =
+                                        r.returnType == 'customer_return';
+                                    return Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 10),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Row(
+                                                  children: [
+                                                    Flexible(
+                                                      child: Text(
+                                                        pName,
+                                                        style: const TextStyle(
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w700),
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 8),
+                                                    StatusPill(
+                                                      label: isCust
+                                                          ? 'Customer'
+                                                          : 'Supplier',
+                                                      tone: isCust
+                                                          ? StatusTone.info
+                                                          : StatusTone.warning,
+                                                    ),
+                                                  ],
+                                                ),
+                                                const SizedBox(height: 3),
+                                                Text(
+                                                  'Batch ${r.batchNumber} • ${r.qty} units • Restocked: ${r.restocked ? "Yes" : "No"} • ${r.reason} • ${Formatters.dateTime(r.createdAt)}',
+                                                  style: TextStyle(
+                                                    fontSize: 12.5,
+                                                    color: tokens.inkSecondary,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Text(
+                                            Formatters.currency(
+                                                r.refundOrCreditAmount),
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w700,
+                                              fontFeatures: [
+                                                FontFeature.tabularFigures()
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  }),
+                                ],
+                              ],
+                            ),
+                        ],
+                      ),
                     );
-                  },
-                ),
-              ],
-            );
-          },
+
+              if (wide) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 5, child: formPane),
+                    const SizedBox(width: 16),
+                    Expanded(flex: 6, child: historyPane),
+                  ],
+                );
+              }
+              return Column(
+                children: [
+                  formPane,
+                  const SizedBox(height: 16),
+                  historyPane,
+                ],
+              );
+            },
+          ),
         );
       },
     );

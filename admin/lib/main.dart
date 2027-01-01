@@ -100,6 +100,7 @@ class _PharmacyAdminAppState extends State<PharmacyAdminApp> {
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(
             primaryHex: session.storeConfig.theme.primaryColor,
+            accentHex: session.storeConfig.theme.accentColor,
           ),
           home: session.initializing
               ? const Scaffold(

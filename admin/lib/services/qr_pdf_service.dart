@@ -3,164 +3,365 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import '../models/store_config.dart';
 
+enum SignageFormat {
+  a4Poster('A4 Poster'),
+  a5Standee('A5 Standee'),
+  counterSticker('4x6 Sticker');
+
+  final String label;
+  const SignageFormat(this.label);
+}
+
 class QrPdfService {
+  static PdfColor _parsePdfColor(String? hex, PdfColor fallback) {
+    if (hex == null) return fallback;
+    final cleaned = hex.trim().replaceFirst('#', '');
+    if (cleaned.length == 6) {
+      final r = int.tryParse(cleaned.substring(0, 2), radix: 16);
+      final g = int.tryParse(cleaned.substring(2, 4), radix: 16);
+      final b = int.tryParse(cleaned.substring(4, 6), radix: 16);
+      if (r != null && g != null && b != null) {
+        return PdfColor(r / 255.0, g / 255.0, b / 255.0);
+      }
+    }
+    return fallback;
+  }
+
+  static PdfColor _tint(PdfColor base, double factor) {
+    return PdfColor(
+      base.red + (1.0 - base.red) * factor,
+      base.green + (1.0 - base.green) * factor,
+      base.blue + (1.0 - base.blue) * factor,
+    );
+  }
+
+  static PdfColor _shade(PdfColor base, double factor) {
+    return PdfColor(
+      base.red * (1.0 - factor),
+      base.green * (1.0 - factor),
+      base.blue * (1.0 - factor),
+    );
+  }
+
   static Future<Uint8List> buildCounterSignagePdf({
     required StoreConfig config,
     required String websiteUrl,
+    SignageFormat format = SignageFormat.a4Poster,
   }) async {
     final doc = pw.Document();
+    final brand = _parsePdfColor(
+      config.theme.primaryColor,
+      const PdfColor(0.059, 0.463, 0.431), // #0F766E
+    );
+    final brandDark = _shade(brand, 0.25);
+    final brandSoft = _tint(brand, 0.90);
+    final slateInk = const PdfColor(0.059, 0.090, 0.165); // #0F172A
+    final slateMuted = const PdfColor(0.392, 0.455, 0.545); // #64748B
+    final borderLight = const PdfColor(0.886, 0.910, 0.941); // #E2E8F0
+    final surfaceSubtle = const PdfColor(0.969, 0.976, 0.984); // #F7F9FB
+
+    final pageFormat = switch (format) {
+      SignageFormat.a4Poster => PdfPageFormat.a4,
+      SignageFormat.a5Standee => PdfPageFormat.a5,
+      SignageFormat.counterSticker =>
+        const PdfPageFormat(4 * PdfPageFormat.inch, 6 * PdfPageFormat.inch),
+    };
+
+    final compact = format != SignageFormat.a4Poster;
+    final qrSize = switch (format) {
+      SignageFormat.a4Poster => 210.0,
+      SignageFormat.a5Standee => 148.0,
+      SignageFormat.counterSticker => 122.0,
+    };
+
+    final outerMargin = switch (format) {
+      SignageFormat.a4Poster => 26.0,
+      SignageFormat.a5Standee => 16.0,
+      SignageFormat.counterSticker => 12.0,
+    };
+
+    final storeName = config.pharmacyName.isEmpty
+        ? 'Pharmacy Stock Portal'
+        : config.pharmacyName;
+    final cleanUrl =
+        websiteUrl.trim().isEmpty ? 'https://example.web.app' : websiteUrl.trim();
 
     doc.addPage(
       pw.Page(
-        pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(32),
+        pageFormat: pageFormat,
+        margin: pw.EdgeInsets.all(outerMargin),
         build: (context) {
           return pw.Container(
             decoration: pw.BoxDecoration(
-              border: pw.Border.all(color: PdfColors.teal700, width: 3),
-              borderRadius: pw.BorderRadius.circular(12),
+              color: PdfColors.white,
+              borderRadius: pw.BorderRadius.circular(18),
+              border: pw.Border.all(color: borderLight, width: 1.5),
             ),
-            padding: const pw.EdgeInsets.all(28),
             child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.center,
+              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
               mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
               children: [
-                pw.Column(
-                  children: [
-                    pw.Container(
-                      padding: const pw.EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 6,
-                      ),
-                      decoration: pw.BoxDecoration(
-                        color: PdfColors.teal50,
-                        borderRadius: pw.BorderRadius.circular(20),
-                        border: pw.Border.all(color: PdfColors.teal600),
-                      ),
-                      child: pw.Text(
-                        'PUBLIC MEDICINE STOCK PORTAL • UP CIRCULAR FSDA/OC/2026-27/3208',
-                        style: pw.TextStyle(
-                          fontSize: 9,
-                          fontWeight: pw.FontWeight.bold,
-                          color: PdfColors.teal900,
-                        ),
-                      ),
-                    ),
-                    pw.SizedBox(height: 16),
-                    pw.Text(
-                      config.pharmacyName.isEmpty
-                          ? 'Pharmacy Stock Portal'
-                          : config.pharmacyName,
-                      textAlign: pw.TextAlign.center,
-                      style: pw.TextStyle(
-                        fontSize: 24,
-                        fontWeight: pw.FontWeight.bold,
-                        color: PdfColors.grey900,
-                      ),
-                    ),
-                    if (config.registeredName.isNotEmpty) ...[
-                      pw.SizedBox(height: 4),
-                      pw.Text(
-                        config.registeredName,
-                        textAlign: pw.TextAlign.center,
-                        style: const pw.TextStyle(
-                          fontSize: 12,
-                          color: PdfColors.grey700,
-                        ),
-                      ),
-                    ],
-                    if (config.address.isNotEmpty) ...[
-                      pw.SizedBox(height: 6),
-                      pw.Text(
-                        config.address,
-                        textAlign: pw.TextAlign.center,
-                        style: const pw.TextStyle(
-                          fontSize: 11,
-                          color: PdfColors.grey700,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                pw.Column(
-                  children: [
-                    pw.Text(
-                      'SCAN TO CHECK AVAILABLE MEDICINES & STOCK',
-                      style: pw.TextStyle(
-                        fontSize: 14,
-                        fontWeight: pw.FontWeight.bold,
-                        color: PdfColors.teal800,
-                      ),
-                    ),
-                    pw.SizedBox(height: 14),
-                    pw.Container(
-                      padding: const pw.EdgeInsets.all(14),
-                      decoration: pw.BoxDecoration(
-                        border: pw.Border.all(color: PdfColors.grey400),
-                        borderRadius: pw.BorderRadius.circular(10),
-                      ),
-                      child: pw.BarcodeWidget(
-                        barcode: pw.Barcode.qrCode(),
-                        data: websiteUrl.trim(),
-                        width: 220,
-                        height: 220,
-                      ),
-                    ),
-                    pw.SizedBox(height: 12),
-                    pw.Text(
-                      websiteUrl.trim(),
-                      textAlign: pw.TextAlign.center,
-                      style: pw.TextStyle(
-                        fontSize: 13,
-                        fontWeight: pw.FontWeight.bold,
-                        color: PdfColors.blue800,
-                      ),
-                    ),
-                  ],
-                ),
+                // Architectural Brand Header Band
                 pw.Container(
-                  width: double.infinity,
-                  padding: const pw.EdgeInsets.all(14),
+                  padding: pw.EdgeInsets.symmetric(
+                    horizontal: compact ? 16 : 26,
+                    vertical: compact ? 14 : 22,
+                  ),
                   decoration: pw.BoxDecoration(
-                    color: PdfColors.grey100,
-                    borderRadius: pw.BorderRadius.circular(8),
+                    color: brand,
+                    borderRadius: const pw.BorderRadius.vertical(
+                      top: pw.Radius.circular(16),
+                    ),
                   ),
                   child: pw.Column(
-                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    crossAxisAlignment: pw.CrossAxisAlignment.center,
+                    children: [
+                      pw.Container(
+                        padding: const pw.EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: pw.BoxDecoration(
+                          color: brandDark,
+                          borderRadius: pw.BorderRadius.circular(999),
+                        ),
+                        child: pw.Text(
+                          'LIVE MEDICINE STOCK PORTAL  |  FSDA/OC/2026-27/3208',
+                          style: pw.TextStyle(
+                            fontSize: compact ? 6.5 : 8.5,
+                            fontWeight: pw.FontWeight.bold,
+                            letterSpacing: 0.6,
+                            color: PdfColors.white,
+                          ),
+                        ),
+                      ),
+                      pw.SizedBox(height: compact ? 8 : 12),
+                      pw.Text(
+                        storeName,
+                        textAlign: pw.TextAlign.center,
+                        style: pw.TextStyle(
+                          fontSize: compact ? 16 : 24,
+                          fontWeight: pw.FontWeight.bold,
+                          color: PdfColors.white,
+                        ),
+                      ),
+                      if (config.registeredName.isNotEmpty ||
+                          config.address.isNotEmpty) ...[
+                        pw.SizedBox(height: 4),
+                        pw.Text(
+                          [
+                            if (config.registeredName.isNotEmpty)
+                              config.registeredName,
+                            if (config.address.isNotEmpty) config.address,
+                          ].join(' - '),
+                          textAlign: pw.TextAlign.center,
+                          style: pw.TextStyle(
+                            fontSize: compact ? 7.5 : 10,
+                            color: PdfColors.white,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+
+                // Hero QR Focal Podium
+                pw.Expanded(
+                  child: pw.Container(
+                    padding: pw.EdgeInsets.symmetric(
+                      horizontal: compact ? 14 : 28,
+                      vertical: compact ? 10 : 18,
+                    ),
+                    child: pw.Column(
+                      mainAxisAlignment: pw.MainAxisAlignment.center,
+                      children: [
+                        pw.Text(
+                          'SCAN TO CHECK MEDICINE AVAILABILITY',
+                          textAlign: pw.TextAlign.center,
+                          style: pw.TextStyle(
+                            fontSize: compact ? 9.5 : 13.5,
+                            fontWeight: pw.FontWeight.bold,
+                            letterSpacing: 0.5,
+                            color: slateInk,
+                          ),
+                        ),
+                        pw.SizedBox(height: 3),
+                        pw.Text(
+                          'Search medicines, generic salts & real-time stock quantities',
+                          textAlign: pw.TextAlign.center,
+                          style: pw.TextStyle(
+                            fontSize: compact ? 7.5 : 10.5,
+                            color: slateMuted,
+                          ),
+                        ),
+                        pw.SizedBox(height: compact ? 10 : 18),
+                        pw.Container(
+                          padding: pw.EdgeInsets.all(compact ? 12 : 18),
+                          decoration: pw.BoxDecoration(
+                            color: surfaceSubtle,
+                            borderRadius: pw.BorderRadius.circular(18),
+                            border: pw.Border.all(color: borderLight, width: 1.2),
+                          ),
+                          child: pw.Container(
+                            padding: pw.EdgeInsets.all(compact ? 8 : 12),
+                            decoration: pw.BoxDecoration(
+                              color: PdfColors.white,
+                              borderRadius: pw.BorderRadius.circular(12),
+                              border: pw.Border.all(color: brand, width: 2.2),
+                            ),
+                            child: pw.BarcodeWidget(
+                              barcode: pw.Barcode.qrCode(),
+                              data: cleanUrl,
+                              width: qrSize,
+                              height: qrSize,
+                              color: slateInk,
+                            ),
+                          ),
+                        ),
+                        pw.SizedBox(height: compact ? 8 : 14),
+                        pw.Container(
+                          padding: pw.EdgeInsets.symmetric(
+                            horizontal: compact ? 10 : 16,
+                            vertical: compact ? 5 : 7,
+                          ),
+                          decoration: pw.BoxDecoration(
+                            color: brandSoft,
+                            borderRadius: pw.BorderRadius.circular(999),
+                            border: pw.Border.all(color: brand, width: 0.8),
+                          ),
+                          child: pw.Text(
+                            cleanUrl,
+                            textAlign: pw.TextAlign.center,
+                            style: pw.TextStyle(
+                              fontSize: compact ? 8.5 : 12,
+                              fontWeight: pw.FontWeight.bold,
+                              color: brandDark,
+                            ),
+                          ),
+                        ),
+                        if (!compact) ...[
+                          pw.SizedBox(height: 14),
+                          pw.Row(
+                            mainAxisAlignment: pw.MainAxisAlignment.center,
+                            children: [
+                              _pdfStepBadge('1. Open Camera', brandSoft, brandDark),
+                              pw.SizedBox(width: 8),
+                              _pdfStepBadge('2. Scan QR Code', brandSoft, brandDark),
+                              pw.SizedBox(width: 8),
+                              _pdfStepBadge('3. Search Medicine', brandSoft, brandDark),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Structured Regulatory Footer
+                pw.Divider(height: 1, thickness: 1, color: borderLight),
+                pw.Container(
+                  padding: pw.EdgeInsets.all(compact ? 10 : 18),
+                  decoration: pw.BoxDecoration(
+                    color: surfaceSubtle,
+                    borderRadius: const pw.BorderRadius.vertical(
+                      bottom: pw.Radius.circular(16),
+                    ),
+                  ),
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.stretch,
                     children: [
                       pw.Row(
-                        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
-                          pw.Text(
-                            'Licence Holder: ${config.licenceHolderName}',
-                            style: const pw.TextStyle(fontSize: 10),
+                          pw.Expanded(
+                            child: pw.Column(
+                              crossAxisAlignment: pw.CrossAxisAlignment.start,
+                              children: [
+                                pw.Text(
+                                  'LICENCE & REGISTRATION',
+                                  style: pw.TextStyle(
+                                    fontSize: compact ? 6.5 : 8,
+                                    fontWeight: pw.FontWeight.bold,
+                                    letterSpacing: 0.5,
+                                    color: slateMuted,
+                                  ),
+                                ),
+                                pw.SizedBox(height: 3),
+                                pw.Text(
+                                  'Holder: ${config.licenceHolderName.isEmpty ? "-" : config.licenceHolderName}',
+                                  style: pw.TextStyle(
+                                    fontSize: compact ? 7.5 : 9.5,
+                                    fontWeight: pw.FontWeight.bold,
+                                    color: slateInk,
+                                  ),
+                                ),
+                                pw.Text(
+                                  'Form 20: ${config.form20Number.isEmpty ? "-" : config.form20Number}  |  Form 21: ${config.form21Number.isEmpty ? "-" : config.form21Number}',
+                                  style: pw.TextStyle(
+                                    fontSize: compact ? 7 : 9,
+                                    color: slateInk,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          pw.Text(
-                            'Mode: ${config.storeMode.toUpperCase()}',
-                            style: pw.TextStyle(
-                              fontSize: 10,
-                              fontWeight: pw.FontWeight.bold,
+                          pw.SizedBox(width: 10),
+                          pw.Expanded(
+                            child: pw.Column(
+                              crossAxisAlignment: pw.CrossAxisAlignment.end,
+                              children: [
+                                pw.Text(
+                                  'REGISTERED PHARMACIST (${config.storeMode.toUpperCase()})',
+                                  style: pw.TextStyle(
+                                    fontSize: compact ? 6.5 : 8,
+                                    fontWeight: pw.FontWeight.bold,
+                                    letterSpacing: 0.5,
+                                    color: slateMuted,
+                                  ),
+                                ),
+                                pw.SizedBox(height: 3),
+                                pw.Text(
+                                  config.pharmacist.name.isEmpty
+                                      ? '-'
+                                      : config.pharmacist.name,
+                                  textAlign: pw.TextAlign.right,
+                                  style: pw.TextStyle(
+                                    fontSize: compact ? 7.5 : 9.5,
+                                    fontWeight: pw.FontWeight.bold,
+                                    color: slateInk,
+                                  ),
+                                ),
+                                pw.Text(
+                                  'UPPC Reg: ${config.pharmacist.registrationNumber.isEmpty ? "-" : config.pharmacist.registrationNumber}',
+                                  textAlign: pw.TextAlign.right,
+                                  style: pw.TextStyle(
+                                    fontSize: compact ? 7 : 9,
+                                    color: slateInk,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                      pw.SizedBox(height: 4),
-                      pw.Text(
-                        'Form 20: ${config.form20Number}   |   Form 21: ${config.form21Number}',
-                        style: const pw.TextStyle(fontSize: 10),
-                      ),
-                      pw.SizedBox(height: 4),
-                      pw.Text(
-                        'Registered Pharmacist: ${config.pharmacist.name} (UPPC Reg: ${config.pharmacist.registrationNumber})',
-                        style: const pw.TextStyle(fontSize: 10),
-                      ),
-                      pw.SizedBox(height: 8),
-                      pw.Text(
-                        'Note: Medicines marked Rx require a valid medical prescription at the billing counter.',
-                        style: pw.TextStyle(
-                          fontSize: 9,
-                          fontWeight: pw.FontWeight.bold,
-                          color: PdfColors.amber900,
+                      pw.SizedBox(height: compact ? 6 : 10),
+                      pw.Container(
+                        padding: pw.EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: compact ? 4 : 6,
+                        ),
+                        decoration: pw.BoxDecoration(
+                          color: const PdfColor(0.996, 0.953, 0.780),
+                          borderRadius: pw.BorderRadius.circular(8),
+                        ),
+                        child: pw.Text(
+                          'Rx Notice: Medicines marked Prescription Required need a valid medical prescription at the counter.',
+                          textAlign: pw.TextAlign.center,
+                          style: pw.TextStyle(
+                            fontSize: compact ? 6.5 : 8.5,
+                            fontWeight: pw.FontWeight.bold,
+                            color: const PdfColor(0.573, 0.251, 0.055),
+                          ),
                         ),
                       ),
                     ],
@@ -174,5 +375,27 @@ class QrPdfService {
     );
 
     return doc.save();
+  }
+
+  static pw.Widget _pdfStepBadge(
+    String text,
+    PdfColor bg,
+    PdfColor fg,
+  ) {
+    return pw.Container(
+      padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: pw.BoxDecoration(
+        color: bg,
+        borderRadius: pw.BorderRadius.circular(999),
+      ),
+      child: pw.Text(
+        text,
+        style: pw.TextStyle(
+          fontSize: 8.5,
+          fontWeight: pw.FontWeight.bold,
+          color: fg,
+        ),
+      ),
+    );
   }
 }

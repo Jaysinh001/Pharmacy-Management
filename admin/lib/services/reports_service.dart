@@ -26,11 +26,66 @@ class MonthlyRevenueSummary {
   });
 }
 
+class DailySalesPoint {
+  final DateTime date;
+  final double revenue;
+  final int bills;
+
+  const DailySalesPoint({
+    required this.date,
+    required this.revenue,
+    required this.bills,
+  });
+}
+
 class ReportsService {
   final FirebaseFirestore _db;
 
   ReportsService({FirebaseFirestore? db})
       : _db = db ?? FirebaseFirestore.instance;
+
+  /// Admin-only: streams recent sales over the last [days] days for dashboard charts.
+  Stream<List<SaleRecord>> streamRecentSales({int days = 7}) {
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day)
+        .subtract(Duration(days: days - 1));
+    return _db
+        .collection('sales')
+        .where('createdAt', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((snap) => snap.docs.map(SaleRecord.fromFirestore).toList());
+  }
+
+  /// Pure helper to bucket sales into consecutive daily points for charts.
+  static List<DailySalesPoint> buildDailySalesSeries(
+    List<SaleRecord> sales, {
+    int days = 7,
+    DateTime? now,
+  }) {
+    final ref = now ?? DateTime.now();
+    final today = DateTime(ref.year, ref.month, ref.day);
+    final buckets = <DateTime, ({double rev, int bills})>{};
+    for (var i = days - 1; i >= 0; i--) {
+      final d = today.subtract(Duration(days: i));
+      buckets[d] = (rev: 0.0, bills: 0);
+    }
+    for (final s in sales) {
+      final local = s.createdAt.toLocal();
+      final key = DateTime(local.year, local.month, local.day);
+      final cur = buckets[key];
+      if (cur != null) {
+        buckets[key] = (rev: cur.rev + s.totalAmount, bills: cur.bills + 1);
+      }
+    }
+    return buckets.entries
+        .map((e) => DailySalesPoint(
+              date: e.key,
+              revenue: e.value.rev,
+              bills: e.value.bills,
+            ))
+        .toList();
+  }
 
   /// Admin-only: fetches sales for a specific `YYYY-MM` month using composite index.
   Future<List<SaleRecord>> fetchSalesByMonth(String monthKey) async {
