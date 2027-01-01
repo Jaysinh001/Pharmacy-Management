@@ -52,7 +52,7 @@ New Firebase projects on the **Spark (Free)** plan include Firestore, Authentica
 ### 4.1 Customer Website (Browse-Only & Search-First)
 * **No Customer Accounts or Transactions:** Browse-only catalog. No customer login, no shopping cart, no checkout, no online payment gateway, no delivery or pickup scheduling, and no prescription upload.
 * **Search-First UX:** Customers search immediately rather than scrolling through thousands of products. Search matches **any field held by the product** (product name, generic name, brand name, manufacturer, category, SKU/barcode, composition/pack size).
-* **Stock Visibility:** Out-of-stock medicines remain searchable and display a clear **`Out of Stock`** badge.
+* **Stock Visibility:** Out-of-stock medicines remain searchable and display a clear **`Out of Stock`** badge, and in-stock medicines **always display their exact available unit quantity publicly**.
 * **Prescription Tagging & Notice:** Medicines requiring a prescription display an **`Rx / Prescription Required`** badge plus a prominent website warning that tagged medicines require a valid prescription at the billing counter.
 * **Store & Compliance Pages:** Pharmacy details, licence credentials, pharmacist profile & photo, visible weekly stock-list timestamp, and configurable return policy.
 
@@ -60,7 +60,7 @@ New Firebase projects on the **Spark (Free)** plan include Firestore, Authentica
 * **`staff` role:**
   * Product and category management (including `requiresPrescription`, PTR, PTC, generic/brand/manufacturer).
   * Batch and inventory management (batch number, expiry date, purchase details, quantities).
-  * **Barcode sales recording** (hardware USB/Bluetooth scanner keyboard-wedge support + optional camera scan).
+  * **Barcode sales recording** (hardware USB/Bluetooth scanner keyboard-wedge support + optional camera scan), automatically deducting from the earliest-expiring non-expired batch (**FEFO — First-Expired, First-Out**) by default with a manual batch-override option.
   * **POS / Billing CSV/Excel import** with column mapping, row validation, error reporting, and preview.
   * **Expiry alerts** (configurable warning thresholds + expired batch tracking/write-off).
   * **Returns management** (customer returns and supplier/distributor returns).
@@ -103,16 +103,12 @@ The platform provides built-in fields and workflows for Uttar Pradesh Circular *
 
 ---
 
-## 7. Open Decisions Pending Final Confirmation
-
-Do **not** silently assume the following before implementing dependent inventory deduction or snapshot formatting code:
+## 7. Confirmed Inventory & Public Display Decisions
 
 1. **Default Batch Deduction Rule on Barcode Sale:**
-   * *Recommendation:* Automatically deduct from the earliest-expiring non-expired batch (**FEFO — First-Expired, First-Out**) by default, with a manual batch-override option for staff.
-   * *Status:* Pending owner confirmation.
+   * **Confirmed:** Automatically deduct from the earliest-expiring non-expired batch (**FEFO — First-Expired, First-Out**) by default, with a manual batch-override option for staff.
 2. **Public Stock Quantity Display:**
-   * *Recommendation:* Make this a per-pharmacy toggle in `store_config` (`status_only`: `In Stock` / `Out of Stock` vs. `exact_quantity`: e.g. `24 units`), defaulting to `status_only` unless required otherwise by the local Drug Inspector.
-   * *Status:* Pending owner confirmation.
+   * **Confirmed:** Always show the **exact available unit quantity** publicly on the customer website (alongside explicit `Out of Stock` status when `0`).
 
 ---
 

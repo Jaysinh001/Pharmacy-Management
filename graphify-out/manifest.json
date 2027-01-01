@@ -24,10 +24,10 @@
     "semantic_hash": "40339d14054e6a8f1f017cc4b77ca3cb"
   },
   "docs/ARCHITECTURE_AND_DATA_MODEL.md": {
-    "mtime": 1798789910.8869348,
-    "seen": 1798790105.092649,
-    "ast_hash": "e97ff419e892554c448deb52f1fc995d",
-    "semantic_hash": "e97ff419e892554c448deb52f1fc995d"
+    "mtime": 1798790358.733254,
+    "seen": 1798790467.277833,
+    "ast_hash": "4bc6023598044106ff44ac422660eb4c",
+    "semantic_hash": ""
   },
   "docs/BOUNDARIES_AND_COMPLIANCE.md": {
     "mtime": 1798789910.8790114,
@@ -42,9 +42,27 @@
     "semantic_hash": "71d3bfa66900d7fb37a82ba646004447"
   },
   "docs/PROJECT_SPEC.md": {
-    "mtime": 1798789910.871509,
-    "seen": 1798790105.092653,
-    "ast_hash": "3f9dc92ebd03d0e97783c7f497fc2c85",
-    "semantic_hash": "3f9dc92ebd03d0e97783c7f497fc2c85"
+    "mtime": 1798790358.7076569,
+    "seen": 1798790467.277838,
+    "ast_hash": "7999581f238351564e0636af7732f625",
+    "semantic_hash": ""
+  },
+  "config/store_config.example.json": {
+    "mtime": 1798790385.3056357,
+    "seen": 1798790467.277812,
+    "ast_hash": "b3806dee801f384cbe40ac86d9313463",
+    "semantic_hash": ""
+  },
+  "firebase/firebase.json": {
+    "mtime": 1798790775.7162623,
+    "seen": 1798790962.930269,
+    "ast_hash": "233514d95980608ddf62132eb3c8d194",
+    "semantic_hash": ""
+  },
+  "firebase/firestore.indexes.json": {
+    "mtime": 1798790371.6966472,
+    "seen": 1798790467.2778199,
+    "ast_hash": "ce06c60f501264791ac8badedbd2ec57",
+    "semantic_hash": ""
   }
 }

@@ -1,0 +1,676 @@
+rules_version = '2';
+
+// =============================================================================
+// Pharmacy Website Platform — Cloud Firestore Security Rules (Base Product)
+// =============================================================================
+//
+// Assumed Data Model (per docs/ARCHITECTURE_AND_DATA_MODEL.md &
+// docs/BOUNDARIES_AND_COMPLIANCE.md):
+//
+// Collection: store_config
+// Document ID: 'public'
+// Fields:
+//   - pharmacyName: string (required, 1..200)
+//   - registeredName: string (required, 1..200)
+//   - address: string (required, 1..500)
+//   - phone: string (required, 1..40)
+//   - email: string (required, valid email, <= 150)
+//   - licenceHolderName: string (required, 1..150)
+//   - form20Number: string (required, 1..100)
+//   - form21Number: string (required, 1..100)
+//   - pharmacist: map (required) {
+//       name: string (1..150),
+//       registrationNumber: string (1..100),
+//       photoUrlOrData: string (0..200000)
+//     }
+//   - storeMode: string (required, 'retail' | 'hospital')
+//   - retailShowPricing: bool (required)
+//   - snapshotCacheHours: number (required, 1..168)
+//   - returnPolicyText: string (required, 0..5000)
+//   - theme: map (required) {
+//       primaryColor: string (1..40),
+//       accentColor: string (1..40),
+//       logoUrl: string (0..200000),
+//       fontPreset: string (1..60)
+//     }
+//   - hours: string (optional, 0..300)
+//   - bannerText: string (optional, 0..1000)
+//   - expiryWarningDays: int (optional, 1..365)
+//   - updatedAt: timestamp (required)
+//
+// Collection: public_stock_meta
+// Document ID: 'current'
+// Fields:
+//   - version: int (>= 0) or string (1..100) (required)
+//   - updatedAt: timestamp (required)
+//   - chunkCount: int (required, 0..500)
+//   - totalProducts: int (required, 0..500000)
+//   - storeMode: string (required, 'retail' | 'hospital')
+//   - publishedByUid: string (optional, 1..128)
+//   - publishedByName: string (optional, 1..120)
+//
+// Collection: public_stock_chunks
+// Document ID: chunk_0..N
+// Fields:
+//   - items: list (required, <= 5000 compact medicine objects)
+//   - version: int (>= 0) or string (1..100) (optional)
+//   - chunkIndex: int (optional, >= 0)
+//   - updatedAt: timestamp (optional)
+//
+// Collection: users
+// Document ID: {uid} (Firebase Auth UID)
+// Fields:
+//   - email: string (required, valid email, <= 150)
+//   - displayName: string (required, 1..120)
+//   - role: string (required, 'staff' | 'admin')
+//   - active: bool (required)
+//   - createdAt: timestamp (required, immutable)
+//   - updatedAt: timestamp (required)
+//
+// Collection: products
+// Document ID: {productId}
+// Fields:
+//   - name: string (required, 1..200)
+//   - genericName: string (optional, 0..200; required non-empty in hospital mode)
+//   - brandName: string (optional, 0..200; required non-empty in hospital mode)
+//   - manufacturer: string (optional, 0..200; required non-empty in hospital mode)
+//   - category: string (optional, 0..100)
+//   - packSize: string (optional, 0..100)
+//   - composition: string (optional, 0..500)
+//   - barcode: string (0..100) or list (<= 20) (optional)
+//   - requiresPrescription: bool (required)
+//   - defaultPtr: number (optional, >= 0; required >= 0 in hospital mode)
+//   - defaultPtc: number (optional, >= 0; required >= 0 in hospital mode)
+//   - totalSellableStock: int (required, >= 0)
+//   - isActive: bool (required)
+//   - searchKeywords: string (optional, 0..1000)
+//   - createdAt: timestamp (required, immutable)
+//   - updatedAt: timestamp (required)
+//
+// Collection: batches
+// Document ID: {batchId}
+// Fields:
+//   - productId: string (required, 1..128, immutable)
+//   - batchNumber: string (required, 1..100)
+//   - expiryDate: timestamp (required)
+//   - quantity: number (required, >= 0)
+//   - purchasePrice: number (optional, >= 0)
+//   - ptr: number (optional, >= 0)
+//   - ptc: number (optional, >= 0)
+//   - supplierName: string (optional, 0..200)
+//   - status: string (required, 'active' | 'depleted' | 'expired' | 'returned')
+//   - createdAt: timestamp (required, immutable)
+//   - updatedAt: timestamp (required)
+//
+// Collection: sales (Admin-only read; Staff & Admin create; Immutable)
+// Document ID: {saleId}
+// Fields:
+//   - saleNumber: string (required, 1..100)
+//   - source: string (required, 'barcode_scan' | 'pos_import')
+//   - items: list (required, 1..500 line items)
+//   - totalAmount: number (required, >= 0)
+//   - soldByUid: string (required, == request.auth.uid)
+//   - soldByName: string (optional, 1..120)
+//   - soldByRole: string (required, == caller's role)
+//   - createdAt: timestamp (required)
+//   - monthKey: string (required, YYYY-MM)
+//
+// Collection: returns (Staff & Admin read/create; Immutable)
+// Document ID: {returnId}
+// Fields:
+//   - returnType: string (required, 'customer_return' | 'supplier_return')
+//   - productId: string (required, 1..128)
+//   - batchId: string (required, 1..128)
+//   - batchNumber: string (required, 1..100)
+//   - qty: number (required, > 0)
+//   - restocked: bool (required)
+//   - reason: string (required, 1..500)
+//   - refundOrCreditAmount: number (optional, >= 0)
+//   - processedByUid: string (required, == request.auth.uid)
+//   - createdAt: timestamp (required)
+//
+// Collection: audit_logs (Admin-only read; Staff & Admin create; Append-only)
+// Document ID: {logId}
+// Fields:
+//   - actionType: string (required, enum of 8 allowed actions)
+//   - actorUid: string (required, == request.auth.uid)
+//   - actorName: string (optional, 1..120)
+//   - actorRole: string (required, == caller's role)
+//   - productId: string (1..128) or null (optional)
+//   - batchId: string (1..128) or null (optional)
+//   - quantityDelta: number (optional)
+//   - beforeQty: number (optional, >= 0)
+//   - afterQty: number (optional, >= 0)
+//   - reason: string (optional, 0..500)
+//   - referenceId: string (1..128) or null (optional)
+//   - source: string (optional, enum)
+//   - createdAt: timestamp (required)
+//
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Authentication & Role Helpers
+    // -------------------------------------------------------------------------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userExists() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isActiveUser() {
+      return userExists() && getUserData().active == true;
+    }
+
+    function isStaff() {
+      return isActiveUser() && getUserData().role in ['staff', 'admin'];
+    }
+
+    function isAdmin() {
+      return isActiveUser() && getUserData().role == 'admin';
+    }
+
+    // -------------------------------------------------------------------------
+    // Schema & Primitive Validation Helpers
+    // -------------------------------------------------------------------------
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    function isOptionalNullableString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        isValidString(data[field], minLen, maxLen);
+    }
+
+    function isValidNonNegNumber(val) {
+      return val is number && val >= 0;
+    }
+
+    function isOptionalNonNegNumber(data, field) {
+      return !(field in data) || isValidNonNegNumber(data[field]);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 150 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isHospitalMode() {
+      return exists(/databases/$(database)/documents/store_config/public) &&
+        get(/databases/$(database)/documents/store_config/public).data.storeMode == 'hospital';
+    }
+
+    // -------------------------------------------------------------------------
+    // Domain Validators (Used in BOTH create and update)
+    // -------------------------------------------------------------------------
+
+    function isValidPharmacistMap(pharmacist) {
+      return pharmacist is map &&
+        pharmacist.keys().hasAll(['name', 'registrationNumber', 'photoUrlOrData']) &&
+        pharmacist.keys().hasOnly(['name', 'registrationNumber', 'photoUrlOrData']) &&
+        isValidString(pharmacist.name, 1, 150) &&
+        isValidString(pharmacist.registrationNumber, 1, 100) &&
+        isValidString(pharmacist.photoUrlOrData, 0, 200000);
+    }
+
+    function isValidThemeMap(theme) {
+      return theme is map &&
+        theme.keys().hasAll(['primaryColor', 'accentColor', 'logoUrl', 'fontPreset']) &&
+        theme.keys().hasOnly(['primaryColor', 'accentColor', 'logoUrl', 'fontPreset']) &&
+        isValidString(theme.primaryColor, 1, 40) &&
+        isValidString(theme.accentColor, 1, 40) &&
+        isValidString(theme.logoUrl, 0, 200000) &&
+        isValidString(theme.fontPreset, 1, 60);
+    }
+
+    function isValidStoreConfigPublic(data) {
+      return hasRequiredFields([
+          'pharmacyName',
+          'registeredName',
+          'address',
+          'phone',
+          'email',
+          'licenceHolderName',
+          'form20Number',
+          'form21Number',
+          'pharmacist',
+          'storeMode',
+          'retailShowPricing',
+          'snapshotCacheHours',
+          'returnPolicyText',
+          'theme',
+          'updatedAt'
+        ]) &&
+        hasOnlyAllowedFields([
+          'pharmacyName',
+          'registeredName',
+          'address',
+          'phone',
+          'email',
+          'licenceHolderName',
+          'form20Number',
+          'form21Number',
+          'pharmacist',
+          'storeMode',
+          'retailShowPricing',
+          'snapshotCacheHours',
+          'returnPolicyText',
+          'theme',
+          'hours',
+          'bannerText',
+          'expiryWarningDays',
+          'updatedAt'
+        ]) &&
+        isValidString(data.pharmacyName, 1, 200) &&
+        isValidString(data.registeredName, 1, 200) &&
+        isValidString(data.address, 1, 500) &&
+        isValidString(data.phone, 1, 40) &&
+        isValidEmail(data.email) &&
+        isValidString(data.licenceHolderName, 1, 150) &&
+        isValidString(data.form20Number, 1, 100) &&
+        isValidString(data.form21Number, 1, 100) &&
+        isValidPharmacistMap(data.pharmacist) &&
+        data.storeMode in ['retail', 'hospital'] &&
+        data.retailShowPricing is bool &&
+        data.snapshotCacheHours is number &&
+        data.snapshotCacheHours >= 1 &&
+        data.snapshotCacheHours <= 168 &&
+        isValidString(data.returnPolicyText, 0, 5000) &&
+        isValidThemeMap(data.theme) &&
+        isOptionalString(data, 'hours', 0, 300) &&
+        isOptionalString(data, 'bannerText', 0, 1000) &&
+        (!('expiryWarningDays' in data) ||
+          (data.expiryWarningDays is int &&
+           data.expiryWarningDays >= 1 &&
+           data.expiryWarningDays <= 365)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidVersion(val) {
+      return (val is int && val >= 0) || isValidString(val, 1, 100);
+    }
+
+    function isValidPublicStockMeta(data) {
+      return hasRequiredFields(['version', 'updatedAt', 'chunkCount', 'totalProducts', 'storeMode']) &&
+        hasOnlyAllowedFields([
+          'version',
+          'updatedAt',
+          'chunkCount',
+          'totalProducts',
+          'storeMode',
+          'publishedByUid',
+          'publishedByName'
+        ]) &&
+        isValidVersion(data.version) &&
+        data.updatedAt is timestamp &&
+        data.chunkCount is int &&
+        data.chunkCount >= 0 &&
+        data.chunkCount <= 500 &&
+        data.totalProducts is int &&
+        data.totalProducts >= 0 &&
+        data.totalProducts <= 500000 &&
+        data.storeMode in ['retail', 'hospital'] &&
+        isOptionalString(data, 'publishedByUid', 1, 128) &&
+        isOptionalString(data, 'publishedByName', 1, 120);
+    }
+
+    function isValidPublicStockChunk(data) {
+      return hasRequiredFields(['items']) &&
+        hasOnlyAllowedFields(['items', 'version', 'chunkIndex', 'updatedAt']) &&
+        data.items is list &&
+        data.items.size() <= 5000 &&
+        (!('version' in data) || isValidVersion(data.version)) &&
+        (!('chunkIndex' in data) || (data.chunkIndex is int && data.chunkIndex >= 0)) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidUserDoc(data) {
+      return hasRequiredFields(['email', 'displayName', 'role', 'active', 'createdAt', 'updatedAt']) &&
+        hasOnlyAllowedFields(['email', 'displayName', 'role', 'active', 'createdAt', 'updatedAt']) &&
+        isValidEmail(data.email) &&
+        isValidString(data.displayName, 1, 120) &&
+        data.role in ['staff', 'admin'] &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBarcodeField(data) {
+      return !('barcode' in data) ||
+        isValidString(data.barcode, 0, 100) ||
+        (data.barcode is list && data.barcode.size() <= 20);
+    }
+
+    function meetsHospitalProductRequirements(data) {
+      return !isHospitalMode() || (
+        ('genericName' in data && isValidString(data.genericName, 1, 200)) &&
+        ('brandName' in data && isValidString(data.brandName, 1, 200)) &&
+        ('manufacturer' in data && isValidString(data.manufacturer, 1, 200)) &&
+        ('defaultPtr' in data && isValidNonNegNumber(data.defaultPtr)) &&
+        ('defaultPtc' in data && isValidNonNegNumber(data.defaultPtc))
+      );
+    }
+
+    function isValidProduct(data) {
+      return hasRequiredFields([
+          'name',
+          'requiresPrescription',
+          'totalSellableStock',
+          'isActive',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasOnlyAllowedFields([
+          'name',
+          'genericName',
+          'brandName',
+          'manufacturer',
+          'category',
+          'packSize',
+          'composition',
+          'barcode',
+          'requiresPrescription',
+          'defaultPtr',
+          'defaultPtc',
+          'totalSellableStock',
+          'isActive',
+          'searchKeywords',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidString(data.name, 1, 200) &&
+        isOptionalString(data, 'genericName', 0, 200) &&
+        isOptionalString(data, 'brandName', 0, 200) &&
+        isOptionalString(data, 'manufacturer', 0, 200) &&
+        isOptionalString(data, 'category', 0, 100) &&
+        isOptionalString(data, 'packSize', 0, 100) &&
+        isOptionalString(data, 'composition', 0, 500) &&
+        isValidBarcodeField(data) &&
+        data.requiresPrescription is bool &&
+        isOptionalNonNegNumber(data, 'defaultPtr') &&
+        isOptionalNonNegNumber(data, 'defaultPtc') &&
+        data.totalSellableStock is int &&
+        data.totalSellableStock >= 0 &&
+        data.isActive is bool &&
+        isOptionalString(data, 'searchKeywords', 0, 1000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        meetsHospitalProductRequirements(data);
+    }
+
+    function isValidBatch(data) {
+      return hasRequiredFields([
+          'productId',
+          'batchNumber',
+          'expiryDate',
+          'quantity',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasOnlyAllowedFields([
+          'productId',
+          'batchNumber',
+          'expiryDate',
+          'quantity',
+          'purchasePrice',
+          'ptr',
+          'ptc',
+          'supplierName',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidString(data.productId, 1, 128) &&
+        isValidString(data.batchNumber, 1, 100) &&
+        data.expiryDate is timestamp &&
+        isValidNonNegNumber(data.quantity) &&
+        isOptionalNonNegNumber(data, 'purchasePrice') &&
+        isOptionalNonNegNumber(data, 'ptr') &&
+        isOptionalNonNegNumber(data, 'ptc') &&
+        isOptionalString(data, 'supplierName', 0, 200) &&
+        data.status in ['active', 'depleted', 'expired', 'returned'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSale(data) {
+      return hasRequiredFields([
+          'saleNumber',
+          'source',
+          'items',
+          'totalAmount',
+          'soldByUid',
+          'soldByRole',
+          'createdAt',
+          'monthKey'
+        ]) &&
+        hasOnlyAllowedFields([
+          'saleNumber',
+          'source',
+          'items',
+          'totalAmount',
+          'soldByUid',
+          'soldByName',
+          'soldByRole',
+          'createdAt',
+          'monthKey'
+        ]) &&
+        isValidString(data.saleNumber, 1, 100) &&
+        data.source in ['barcode_scan', 'pos_import'] &&
+        data.items is list &&
+        data.items.size() >= 1 &&
+        data.items.size() <= 500 &&
+        isValidNonNegNumber(data.totalAmount) &&
+        data.soldByUid == request.auth.uid &&
+        isOptionalString(data, 'soldByName', 1, 120) &&
+        data.soldByRole == getUserData().role &&
+        data.createdAt is timestamp &&
+        data.monthKey is string &&
+        data.monthKey.matches("^\\d{4}-(0[1-9]|1[0-2])$");
+    }
+
+    function isValidReturn(data) {
+      return hasRequiredFields([
+          'returnType',
+          'productId',
+          'batchId',
+          'batchNumber',
+          'qty',
+          'restocked',
+          'reason',
+          'processedByUid',
+          'createdAt'
+        ]) &&
+        hasOnlyAllowedFields([
+          'returnType',
+          'productId',
+          'batchId',
+          'batchNumber',
+          'qty',
+          'restocked',
+          'reason',
+          'refundOrCreditAmount',
+          'processedByUid',
+          'createdAt'
+        ]) &&
+        data.returnType in ['customer_return', 'supplier_return'] &&
+        isValidString(data.productId, 1, 128) &&
+        isValidString(data.batchId, 1, 128) &&
+        isValidString(data.batchNumber, 1, 100) &&
+        data.qty is number &&
+        data.qty > 0 &&
+        data.restocked is bool &&
+        isValidString(data.reason, 1, 500) &&
+        isOptionalNonNegNumber(data, 'refundOrCreditAmount') &&
+        data.processedByUid == request.auth.uid &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return hasRequiredFields(['actionType', 'actorUid', 'actorRole', 'createdAt']) &&
+        hasOnlyAllowedFields([
+          'actionType',
+          'actorUid',
+          'actorName',
+          'actorRole',
+          'productId',
+          'batchId',
+          'quantityDelta',
+          'beforeQty',
+          'afterQty',
+          'reason',
+          'referenceId',
+          'source',
+          'createdAt'
+        ]) &&
+        data.actionType in [
+          'stock_add',
+          'barcode_sale',
+          'pos_import',
+          'customer_return',
+          'supplier_return',
+          'expiry_writeoff',
+          'manual_adjustment',
+          'snapshot_publish'
+        ] &&
+        data.actorUid == request.auth.uid &&
+        isOptionalString(data, 'actorName', 1, 120) &&
+        data.actorRole == getUserData().role &&
+        isOptionalNullableString(data, 'productId', 1, 128) &&
+        isOptionalNullableString(data, 'batchId', 1, 128) &&
+        (!('quantityDelta' in data) || data.quantityDelta is number) &&
+        isOptionalNonNegNumber(data, 'beforeQty') &&
+        isOptionalNonNegNumber(data, 'afterQty') &&
+        isOptionalString(data, 'reason', 0, 500) &&
+        isOptionalNullableString(data, 'referenceId', 1, 128) &&
+        (!('source' in data) || data.source in [
+          'barcode_scan',
+          'pos_csv',
+          'pos_import',
+          'manual',
+          'return',
+          'expiry_writeoff',
+          'snapshot_publish'
+        ]) &&
+        data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    // Store & UP compliance configuration (only 'public' doc is readable publicly)
+    match /store_config/{docId} {
+      allow read: if docId == 'public' || isAdmin();
+      allow create, update: if isAdmin() &&
+        docId == 'public' &&
+        isValidStoreConfigPublic(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Public catalog snapshot metadata (readable publicly for 24-48h client cache)
+    match /public_stock_meta/{docId} {
+      allow read: if true;
+      allow create, update: if isStaff() &&
+        docId == 'current' &&
+        isValidPublicStockMeta(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Public catalog snapshot chunks (readable publicly; written by staff/admin)
+    match /public_stock_chunks/{chunkId} {
+      allow read: if true;
+      allow create, update: if isStaff() &&
+        isValidString(chunkId, 1, 64) &&
+        isValidPublicStockChunk(request.resource.data);
+      allow delete: if isStaff();
+    }
+
+    // Staff & Admin accounts (no PII leak; self-read or admin-read; admin-managed)
+    match /users/{uid} {
+      allow read: if (isSignedIn() && request.auth.uid == uid) || isAdmin();
+      allow create: if isAdmin() && isValidUserDoc(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidUserDoc(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAdmin() && request.auth.uid != uid;
+    }
+
+    // Medicine product definitions (staff/admin only; public denied)
+    match /products/{productId} {
+      allow read: if isStaff();
+      allow create: if isStaff() && isValidProduct(request.resource.data);
+      allow update: if isStaff() &&
+        isValidProduct(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Inventory batches & expiry tracking (staff/admin only; public denied)
+    match /batches/{batchId} {
+      allow read: if isStaff();
+      allow create: if isStaff() && isValidBatch(request.resource.data);
+      allow update: if isStaff() &&
+        isValidBatch(request.resource.data) &&
+        areImmutableFieldsUnchanged(['productId', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Sales & revenue records (staff can create; ONLY admin can read; immutable)
+    match /sales/{saleId} {
+      allow read: if isAdmin();
+      allow create: if isStaff() && isValidSale(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // Customer & supplier returns (staff/admin read & create; immutable)
+    match /returns/{returnId} {
+      allow read: if isStaff();
+      allow create: if isStaff() && isValidReturn(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // Immutable stock & operational audit trail (admin read; staff/admin append)
+    match /audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isStaff() && isValidAuditLog(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // Default deny for all unspecified paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

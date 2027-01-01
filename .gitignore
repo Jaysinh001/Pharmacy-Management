@@ -8,6 +8,8 @@ admin/.dart_tool/
 
 # Firebase & Secrets (never commit client credentials)
 .firebase/
+.firebaserc
+firebase/.firebaserc
 firebase-debug.log*
 firestore-debug.log*
 ui-debug.log*

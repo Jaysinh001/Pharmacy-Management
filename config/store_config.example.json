@@ -1,0 +1,26 @@
+{
+  "pharmacyName": "Example Medical Store",
+  "registeredName": "Example Medical Store Pvt. Ltd.",
+  "address": "123 Main Market, Lucknow, Uttar Pradesh - 226001",
+  "phone": "+91-0000000000",
+  "email": "contact@examplepharmacy.in",
+  "licenceHolderName": "Licence Holder Full Name",
+  "form20Number": "UP-XX-20-000000",
+  "form21Number": "UP-XX-21-000000",
+  "pharmacist": {
+    "name": "Registered Pharmacist Full Name",
+    "registrationNumber": "UPPC-00000",
+    "photoUrlOrData": "/assets/pharmacist-placeholder.webp"
+  },
+  "storeMode": "retail",
+  "retailShowPricing": false,
+  "snapshotCacheHours": 24,
+  "expiryAlertDays": [30, 60, 90],
+  "returnPolicyText": "Unopened medicines in original strip/packaging with valid bill may be returned within 7 days as per store policy. Cold-chain and cut-strip items are non-returnable.",
+  "theme": {
+    "primaryColor": "#0F766E",
+    "accentColor": "#0284C7",
+    "logoUrl": "/assets/logo-placeholder.webp",
+    "fontPreset": "system-clean"
+  }
+}

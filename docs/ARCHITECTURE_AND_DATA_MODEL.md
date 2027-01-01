@@ -43,7 +43,7 @@
 
 ## 2. Proposed Firestore Collections
 
-> **Note:** Exact field types and indexes must remain aligned with `docs/PROJECT_SPEC.md` open decisions before implementing dependent features.
+> **Note:** Exact field types and indexes align with the confirmed decisions in `docs/PROJECT_SPEC.md` (FEFO default batch deduction with manual override; exact public unit quantities always shown).
 
 ### `store_config/public` (1 document)
 * `pharmacyName`, `registeredName`, `address`, `phone`, `email`
@@ -51,7 +51,6 @@
 * `pharmacist`: `{ name, registrationNumber, photoUrlOrData }`
 * `storeMode`: `'retail' | 'hospital'`
 * `retailShowPricing`: `boolean`
-* `publicShowExactQty`: `boolean` *(pending confirmation — see `PROJECT_SPEC.md` §7)*
 * `snapshotCacheHours`: `number` (default `24` or `48`)
 * `returnPolicyText`: `string`
 * `theme`: `{ primaryColor, accentColor, logoUrl, fontPreset }`
@@ -115,7 +114,7 @@
     * `id`, `name`, `generic`, `brand`, `manufacturer`, `category`, `barcode`, `pack`
     * `rx` (`boolean` — Prescription Required)
     * `inStock` (`boolean` — `totalSellableStock > 0`)
-    * `qty` *(optional, omitted unless configured)*
+    * `qty` (`number` — exact sellable unit quantity shown publicly)
     * `ptr`, `ptc` *(always included in `hospital` mode; optional in `retail` mode)*
 
 ---
