@@ -38,10 +38,9 @@
   "36": "State",
   "37": "formatters.dart",
   "38": "manifest.json",
-  "39": "store_config_service.dart",
+  "39": "BatchesExpiryScreen",
   "40": "StatelessWidget",
-  "41": "auth_service.dart",
-  "42": "../models/store_config.dart",
+  "41": "../models/app_user.dart",
   "43": "app_theme.dart",
   "44": "MainActivity.kt",
   "45": "LaunchImage.imageset/README.md",
@@ -61,9 +60,7 @@
   "59": "_ProductFormDialog",
   "60": "google-auth-library",
   "61": "firebase_config.dart",
-  "62": "package:cloud_firestore/cloud_firestore.dart",
+  "62": "../models/inventory_batch.dart",
   "63": "AdminDataStore",
-  "64": "admin_data_store.dart",
-  "65": "app_user.dart",
-  "66": "../models/app_user.dart"
+  "64": "admin_data_store.dart"
 }

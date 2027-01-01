@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "admin/lib/services/qr_pdf_service.dart": {
-    "mtime": 1798792298.0176592,
-    "seen": 1798792506.178159,
-    "ast_hash": "40a35312ecf780be7e093d7f348dcc1f",
+    "mtime": 1798807564.5868073,
+    "seen": 1798807665.566772,
+    "ast_hash": "70d7bfdf1b43fa6f60d5df4970c01dc7",
     "semantic_hash": ""
   },
   "admin/lib/services/reports_service.dart": {
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "admin/lib/ui/snapshot_qr_screen.dart": {
-    "mtime": 1798807048.4839647,
-    "seen": 1798807136.772456,
-    "ast_hash": "8ecaad04c01385862f58d0087deb1393",
+    "mtime": 1798807520.8504117,
+    "seen": 1798807665.566798,
+    "ast_hash": "6ac7b756d406d6c0bbe1f3a8ce00425a",
     "semantic_hash": ""
   },
   "admin/lib/ui/staff_management_screen.dart": {
@@ -750,9 +750,9 @@
     "semantic_hash": ""
   },
   "admin/test/ui_design_principles_test.dart": {
-    "mtime": 1798805156.5714614,
-    "seen": 1798805284.3297951,
-    "ast_hash": "4164e46da9b94727f10196ed75735136",
+    "mtime": 1798807533.7005844,
+    "seen": 1798807665.566808,
+    "ast_hash": "84446c3916f1f5859eca83f0bdb40081",
     "semantic_hash": ""
   },
   "admin/test/responsive_overflow_test.dart": {

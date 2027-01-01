@@ -5,12 +5,12 @@
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1274 nodes · 1801 edges · 64 communities (53 shown, 11 thin omitted)
+- 1285 nodes · 1801 edges · 67 communities (56 shown, 11 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 16 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5094464c`
+- Built from commit: `40a3db44`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -53,9 +53,10 @@
 - State
 - formatters.dart
 - manifest.json
-- BatchesExpiryScreen
+- app_user.dart
 - StatelessWidget
-- ../models/app_user.dart
+- auth_service.dart
+- ../models/store_config.dart
 - app_theme.dart
 - MainActivity.kt
 - LaunchImage.imageset/README.md
@@ -69,22 +70,25 @@
 - InventoryScreen
 - _ProductBatchesCurtainBody
 - _ProductFormDialog
+- package:cloud_firestore/cloud_firestore.dart
 - firebase_config.dart
-- ../models/inventory_batch.dart
+- ../models/app_user.dart
 - AdminDataStore
 - admin_data_store.dart
+- store_config_service.dart
+- BarcodeSaleScreen
 
 ## God Nodes (most connected - your core abstractions)
 1. `syncCatalogData()` - 13 edges
 2. `AdminDataStore` - 12 edges
-3. `AppUser` - 10 edges
-4. `loadData()` - 10 edges
-5. `applyFiltersAndRender()` - 9 edges
-6. `openMedicineDialog()` - 9 edges
-7. `Architecture & Data Model` - 9 edges
-8. `Project Specification (v1.0)` - 9 edges
-9. `StoreConfig` - 8 edges
-10. `firestore.rules (Least-Privilege RBAC)` - 8 edges
+3. `loadData()` - 10 edges
+4. `applyFiltersAndRender()` - 9 edges
+5. `openMedicineDialog()` - 9 edges
+6. `Architecture & Data Model` - 9 edges
+7. `Project Specification (v1.0)` - 9 edges
+8. `firestore.rules (Least-Privilege RBAC)` - 8 edges
+9. `bindEvents()` - 7 edges
+10. `hydrateView()` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `audit_logs/{logId} Collection` --implements--> `Immutable Audit Trail`  [INFERRED]
@@ -106,7 +110,7 @@
 - **UP Circular FSDA/OC/2026-27/3208 Compliance Flow** — docs_project_spec_up_circular_fsda_oc_2026_27_3208, docs_architecture_and_data_model_store_config, docs_project_spec_counter_qr_signage, docs_architecture_and_data_model_public_stock_meta, docs_boundaries_and_compliance_doc [EXTRACTED 1.00]
 - **Zero-Cost Firebase Spark Architecture** — docs_project_spec_firebase_spark, docs_architecture_and_data_model_indexeddb_snapshot_cache, docs_architecture_and_data_model_public_stock_meta, docs_architecture_and_data_model_public_stock_chunks, docs_deployment_and_handover_json_csv_backup [INFERRED 0.85]
 
-## Communities (64 total, 11 thin omitted)
+## Communities (67 total, 11 thin omitted)
 
 ### Community 0 - "inventory_screen.dart"
 Cohesion: 0.04
@@ -114,15 +118,15 @@ Nodes (55): actor, _addBatch, _barcodeCtrl, _batchNoCtrl, _brandCtrl, build, _ca
 
 ### Community 1 - "csv_import_models.dart"
 Cohesion: 0.05
-Nodes (39): barcode, barcodeCol, batchNumber, batchNumberCol, brandCol, brandName, category, categoryCol (+31 more)
+Nodes (42): barcode, barcodeCol, batchNumber, batchNumberCol, brandCol, brandName, category, categoryCol (+34 more)
 
 ### Community 2 - "snapshot_qr_screen.dart"
 Cohesion: 0.07
-Nodes (30): build, color, config, _copyUrl, createState, dataStore, dispose, _format (+22 more)
+Nodes (29): build, color, config, _copyUrl, createState, dataStore, dispose, _format (+21 more)
 
 ### Community 3 - "session_controller.dart"
-Cohesion: 0.05
-Nodes (39): active, AppUser, copyWith, createdAt, displayName, email, fromFirestore, isAdmin (+31 more)
+Cohesion: 0.08
+Nodes (23): StoreConfig, _authService, _authSub, busy, _configService, _configSub, currentUser, dispose (+15 more)
 
 ### Community 4 - "Architecture & Data Model"
 Cohesion: 0.08
@@ -157,24 +161,24 @@ Cohesion: 0.25
 Nodes (7): dependencies, google-auth-library, google-auth-library, name, private, type, version
 
 ### Community 14 - "main.dart"
-Cohesion: 0.15
-Nodes (12): build, createState, dispose, initError, initState, main, _session, ../../core/app_theme.dart (+4 more)
+Cohesion: 0.14
+Nodes (14): build, createState, dispose, initError, initState, main, PharmacyAdminApp, _PharmacyAdminAppState (+6 more)
 
 ### Community 15 - "store_settings_screen.dart"
 Cohesion: 0.06
-Nodes (34): _accentColorCtrl, _addressCtrl, _bannerCtrl, build, _cacheHoursCtrl, _configService, createState, dataStore (+26 more)
+Nodes (35): _accentColorCtrl, _addressCtrl, _bannerCtrl, build, _cacheHoursCtrl, _configService, createState, dataStore (+27 more)
 
 ### Community 16 - "package:flutter/material.dart"
 Cohesion: 0.05
 Nodes (39): downloadTextFile, false, mimeType, anchor, blob, bytes, downloadTextFile, mimeType (+31 more)
 
 ### Community 17 - "reports_audit_screen.dart"
-Cohesion: 0.07
-Nodes (30): _activeTab, _auditFilter, _auditSearch, build, _buildAuditTab, _buildBackupTab, _buildSalesTab, _buildValuationTab (+22 more)
+Cohesion: 0.06
+Nodes (31): _activeTab, _auditFilter, _auditSearch, build, _buildAuditTab, _buildBackupTab, _buildSalesTab, _buildValuationTab (+23 more)
 
 ### Community 18 - "barcode_sale_screen.dart"
 Cohesion: 0.04
-Nodes (46): _addByBarcode, _addProductToCart, _barcodeCtrl, _barcodeFocus, BarcodeSaleScreen, _BarcodeSaleScreenState, _billShakeCtrl, build (+38 more)
+Nodes (44): _addByBarcode, _addProductToCart, _barcodeCtrl, _barcodeFocus, _billShakeCtrl, build, _cart, _checkout (+36 more)
 
 ### Community 19 - "returns_screen.dart"
 Cohesion: 0.10
@@ -194,7 +198,7 @@ Nodes (35): adminOnly, _allItems, build, _buildBody, compact, createState, _data
 
 ### Community 23 - "csv_import_screen.dart"
 Cohesion: 0.07
-Nodes (28): ImportColumnMapping, ImportMode, ParsedSpreadsheet, build, _colDropdown, _commitValid, createState, CsvImportScreen (+20 more)
+Nodes (29): build, _colDropdown, _commitValid, createState, CsvImportScreen, _CsvImportScreenState, dataStore, dispose (+21 more)
 
 ### Community 24 - "inventory_batch.dart"
 Cohesion: 0.09
@@ -209,8 +213,8 @@ Cohesion: 0.11
 Nodes (18): autoDetectMapping, _cellToString, commitValidRows, _db, ImportService, _inventoryService, parseBoolHint, _parseCsv (+10 more)
 
 ### Community 27 - "reports_service.dart"
-Cohesion: 0.05
-Nodes (43): buildCounterSignagePdf, label, _parsePdfColor, _pdfStepBadge, QrPdfService, _shade, SignageFormat, _tint (+35 more)
+Cohesion: 0.09
+Nodes (21): barcodeBills, billCount, bills, buildDailySalesSeries, buildFullJsonBackup, buildSalesCsv, DailySalesPoint, date (+13 more)
 
 ### Community 28 - "snapshot_service.dart"
 Cohesion: 0.13
@@ -221,8 +225,8 @@ Cohesion: 0.15
 Nodes (10): AppDelegate, RunnerTests, Any, Bool, Flutter, FlutterAppDelegate, UIApplication, UIKit (+2 more)
 
 ### Community 30 - "audit_log_entry.dart"
-Cohesion: 0.11
-Nodes (18): actionType, actorName, actorRole, actorUid, afterQty, AuditLogEntry, batchId, beforeQty (+10 more)
+Cohesion: 0.10
+Nodes (19): actionType, actorName, actorRole, actorUid, afterQty, AuditLogEntry, batchId, beforeQty (+11 more)
 
 ### Community 31 - "inventory_service.dart"
 Cohesion: 0.14
@@ -233,16 +237,16 @@ Cohesion: 0.17
 Nodes (11): Product, CartLineRequest, completeBarcodeSale, _db, overrideBatchId, product, quantity, SalesService (+3 more)
 
 ### Community 34 - "batches_expiry_screen.dart"
-Cohesion: 0.08
-Nodes (25): _adjustBatch, batch, build, compact, createState, dataStore, _exportExpiryCsv, _filter (+17 more)
+Cohesion: 0.07
+Nodes (29): _adjustBatch, batch, BatchesExpiryScreen, _BatchesExpiryScreenState, build, compact, createState, dataStore (+21 more)
 
 ### Community 35 - "staff_management_screen.dart"
 Cohesion: 0.13
 Nodes (15): adminAllowed, build, capability, createState, currentUser, _openCreateDialog, _PermissionRow, _query (+7 more)
 
 ### Community 36 - "State"
-Cohesion: 0.13
-Nodes (25): PharmacyAdminApp, _PharmacyAdminAppState, AdminShell, _AdminShellState, CurtainReveal, _CurtainRevealState, _DirectionalSlideContainer, _DirectionalSlideContainerState (+17 more)
+Cohesion: 0.14
+Nodes (23): AdminShell, _AdminShellState, CurtainReveal, _CurtainRevealState, _DirectionalSlideContainer, _DirectionalSlideContainerState, DrawnUnderline, _DrawnUnderlineState (+15 more)
 
 ### Community 37 - "formatters.dart"
 Cohesion: 0.18
@@ -252,13 +256,21 @@ Nodes (10): csvCell, currency, _dateOnly, _dateTime, Formatters, _inr, _monthKey
 Cohesion: 0.18
 Nodes (10): background_color, description, display, icons, name, orientation, prefer_related_applications, short_name (+2 more)
 
+### Community 39 - "app_user.dart"
+Cohesion: 0.12
+Nodes (16): active, AppUser, copyWith, createdAt, displayName, email, fromFirestore, isAdmin (+8 more)
+
 ### Community 40 - "StatelessWidget"
 Cohesion: 0.10
 Nodes (20): _GlidingSidebar, _CartLineWidget, _BatchRowCard, _ExpiryStatCard, _AlertRow, _HealthBarRow, _InventoryHealthPanel, _KpiMetricCard (+12 more)
 
-### Community 41 - "../models/app_user.dart"
-Cohesion: 0.10
-Nodes (20): _auth, AuthService, authStateChanges, currentFirebaseUser, _db, fetchAndVerifyProfile, signIn, signOut (+12 more)
+### Community 41 - "auth_service.dart"
+Cohesion: 0.17
+Nodes (11): _auth, AuthService, authStateChanges, currentFirebaseUser, _db, fetchAndVerifyProfile, signIn, signOut (+3 more)
+
+### Community 42 - "../models/store_config.dart"
+Cohesion: 0.13
+Nodes (15): buildCounterSignagePdf, label, _parsePdfColor, _pdfStepBadge, QrPdfService, _shade, SignageFormat, _tint (+7 more)
 
 ### Community 43 - "app_theme.dart"
 Cohesion: 0.07
@@ -269,8 +281,8 @@ Cohesion: 0.12
 Nodes (15): batchId, batchNumber, createdAt, fromFirestore, id, processedByUid, productId, qty (+7 more)
 
 ### Community 53 - "login_screen.dart"
-Cohesion: 0.15
-Nodes (13): build, createState, dispose, _emailCtrl, _formKey, LoginScreen, _LoginScreenState, _obscurePassword (+5 more)
+Cohesion: 0.14
+Nodes (14): build, createState, dispose, _emailCtrl, _formKey, LoginScreen, _LoginScreenState, _obscurePassword (+6 more)
 
 ### Community 54 - "status_badges.dart"
 Cohesion: 0.11
@@ -280,13 +292,17 @@ Nodes (17): breakpoint, build, first, icon, label, ResponsiveFieldRow, second, S
 Cohesion: 0.40
 Nodes (5): _CornerBracketPainter, _DrawnUnderlinePainter, _GreyShapesPainter, _TickCheckPainter, CustomPainter
 
+### Community 60 - "package:cloud_firestore/cloud_firestore.dart"
+Cohesion: 0.22
+Nodes (8): createStaffUser, _db, StaffService, streamUsers, updateStaffUser, ../core/firebase_config.dart, package:cloud_firestore/cloud_firestore.dart, package:firebase_auth/firebase_auth.dart
+
 ### Community 61 - "firebase_config.dart"
 Cohesion: 0.17
 Nodes (11): apiKey, appId, authDomain, FirebaseConfig, isConfigured, messagingSenderId, projectId, storageBucket (+3 more)
 
-### Community 62 - "../models/inventory_batch.dart"
+### Community 62 - "../models/app_user.dart"
 Cohesion: 0.25
-Nodes (7): _db, processReturn, ReturnsService, streamRecentReturns, FirebaseFirestore, ../models/inventory_batch.dart, ../models/return_record.dart
+Nodes (7): _db, processReturn, ReturnsService, streamRecentReturns, ../models/app_user.dart, ../models/inventory_batch.dart, ../models/return_record.dart
 
 ### Community 63 - "AdminDataStore"
 Cohesion: 0.50
@@ -294,27 +310,31 @@ Nodes (4): AdminDataStore, SessionController, SoftShakeController, ChangeNotifie
 
 ### Community 64 - "admin_data_store.dart"
 Cohesion: 0.07
-Nodes (26): batches, batchesReady, _batchSub, computeAlertCount, dispose, _inventoryService, _metaSub, _prodSub (+18 more)
+Nodes (29): batches, batchesReady, _batchSub, computeAlertCount, dispose, _inventoryService, _metaSub, _prodSub (+21 more)
+
+### Community 65 - "store_config_service.dart"
+Cohesion: 0.22
+Nodes (8): _db, _docRef, fetchPublicConfig, savePublicConfig, StoreConfigService, streamPublicConfig, DocumentReference, FirebaseFirestore
 
 ## Knowledge Gaps
-- **831 isolated node(s):** `XCTest`, `AppTheme`, `canvas`, `surfaceSubtle`, `borderSubtle` (+826 more)
+- **838 isolated node(s):** `AppTheme`, `canvas`, `surfaceSubtle`, `borderSubtle`, `inkPrimary` (+833 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `StoreConfig` connect `session_controller.dart` to `inventory_screen.dart`, `snapshot_qr_screen.dart`, `dashboard_screen.dart`, `store_config.dart`, `store_settings_screen.dart`, `barcode_sale_screen.dart`, `csv_import_screen.dart`?**
-  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Why does `AdminDataStore` connect `AdminDataStore` to `admin_data_store.dart`, `inventory_screen.dart`, `batches_expiry_screen.dart`, `snapshot_qr_screen.dart`, `dashboard_screen.dart`, `store_settings_screen.dart`, `reports_audit_screen.dart`, `barcode_sale_screen.dart`, `returns_screen.dart`, `admin_shell.dart`, `csv_import_screen.dart`?**
   _High betweenness centrality (0.019) - this node is a cross-community bridge._
-- **Why does `AppUser` connect `session_controller.dart` to `inventory_screen.dart`, `batches_expiry_screen.dart`, `snapshot_qr_screen.dart`, `staff_management_screen.dart`, `dashboard_screen.dart`, `barcode_sale_screen.dart`, `returns_screen.dart`, `csv_import_screen.dart`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
-- **What connects `XCTest`, `AppTheme`, `canvas` to the rest of the system?**
-  _831 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `StoreConfig` connect `session_controller.dart` to `store_config.dart`?**
+  _High betweenness centrality (0.002) - this node is a cross-community bridge._
+- **Why does `StatusTone` connect `status_badges.dart` to `batches_expiry_screen.dart`, `snapshot_qr_screen.dart`, `dashboard_screen.dart`?**
+  _High betweenness centrality (0.002) - this node is a cross-community bridge._
+- **What connects `AppTheme`, `canvas`, `surfaceSubtle` to the rest of the system?**
+  _838 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `inventory_screen.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.03571428571428571 - nodes in this community are weakly interconnected._
 - **Should `csv_import_models.dart` be split into smaller, more focused modules?**
-  _Cohesion score 0.05 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.046511627906976744 - nodes in this community are weakly interconnected._
 - **Should `snapshot_qr_screen.dart` be split into smaller, more focused modules?**
-  _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06896551724137931 - nodes in this community are weakly interconnected._
