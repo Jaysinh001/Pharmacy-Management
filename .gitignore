@@ -18,6 +18,8 @@ ui-debug.log*
 .env
 .env.*
 !.env.example
+admin/config/firebase.local.json
+admin/lib/firebase_options.dart
 
 # OS / Editor
 .DS_Store

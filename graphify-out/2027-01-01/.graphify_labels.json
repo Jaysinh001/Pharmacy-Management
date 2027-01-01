@@ -1,1 +1,17 @@
-{"0": "Project Rules & Graphify", "1": "Zero-Cost Public Caching", "2": "Inventory & Audit Collections", "3": "UP Compliance & Boundaries", "4": "Deployment & Owner Handover", "5": "RBAC & Firestore Rules", "6": "Admin Panel & Operations", "7": "Barcode Sales & FEFO", "8": "Store Config & Public Qty"}
+{
+  "0": "Pharmacy Website Platform Project Rules",
+  "1": "IndexedDB Public Snapshot Cache",
+  "2": "Architecture & Data Model",
+  "3": "Boundaries, Security & Compliance Matrix",
+  "4": "Project Specification (v1.0)",
+  "5": "firestore.rules (Least-Privilege RBAC)",
+  "6": "render.js",
+  "7": "cache.js",
+  "8": "package.json",
+  "9": "main.js",
+  "10": "seed_sample.mjs",
+  "11": "seed/package.json",
+  "12": "vite.config.js",
+  "13": "Sample Firestore Seeding",
+  "14": "google-auth-library"
+}

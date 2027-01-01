@@ -108,6 +108,7 @@ export function renderStoreConfig(config, snapshot, cacheMeta = {}) {
     } else {
       cacheBadge.textContent = 'Live synced';
     }
+    cacheBadge.hidden = false;
   }
 
   const disclosureNote = document.getElementById('disclosure-mode-note');

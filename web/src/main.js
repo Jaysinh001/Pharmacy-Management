@@ -95,6 +95,14 @@ async function loadData({ forceRefresh = false } = {}) {
       if (skeletonEl) skeletonEl.hidden = true;
       const summaryEl = document.getElementById('results-summary');
       if (summaryEl) summaryEl.textContent = 'Unable to load medicine catalog.';
+      const pharmacyNameEl = document.getElementById('pharmacy-name');
+      if (pharmacyNameEl && pharmacyNameEl.textContent === 'Loading Pharmacy…') {
+        pharmacyNameEl.textContent = 'Pharmacy Stock Portal';
+      }
+      const policyTextEl = document.getElementById('return-policy-text');
+      if (policyTextEl && policyTextEl.textContent === 'Loading return policy…') {
+        policyTextEl.textContent = 'Return policy will appear once store configuration is published.';
+      }
       showNetworkAlert(
         `Could not load pharmacy stock data (${result.error.message || 'network error'}).`,
         { showRetry: true }
