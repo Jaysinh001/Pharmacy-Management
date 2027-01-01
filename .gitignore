@@ -1,0 +1,30 @@
+# Dependencies & Build Outputs
+node_modules/
+web/dist/
+admin/build/
+admin/.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Firebase & Secrets (never commit client credentials)
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+*service-account*.json
+*firebase-adminsdk*.json
+.env
+.env.*
+!.env.example
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Graphify ephemeral caches (keep graph.json / GRAPH_REPORT.md if tracked, or ignore temp sidecars)
+graphify-out/.graphify_*
+graphify-out/.needs_update
+graphify-out/cache/

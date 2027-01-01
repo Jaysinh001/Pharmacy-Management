@@ -1,0 +1,50 @@
+{
+  ".agents/rules/graphify.md": {
+    "mtime": 1798789786.382033,
+    "seen": 1798790105.09263,
+    "ast_hash": "f1e53ecc9194573d3c28fc116c743a2e",
+    "semantic_hash": "f1e53ecc9194573d3c28fc116c743a2e"
+  },
+  ".agents/rules/project-rules.md": {
+    "mtime": 1798789910.863296,
+    "seen": 1798790105.092642,
+    "ast_hash": "cb7cae9d310f3892928188d3713ba010",
+    "semantic_hash": "cb7cae9d310f3892928188d3713ba010"
+  },
+  ".agents/workflows/graphify.md": {
+    "mtime": 1798789786.3826132,
+    "seen": 1798790105.092646,
+    "ast_hash": "6d73634a678cf1e1c71930adf80bd1f0",
+    "semantic_hash": "6d73634a678cf1e1c71930adf80bd1f0"
+  },
+  "README.md": {
+    "mtime": 1798789910.9072993,
+    "seen": 1798790105.0926468,
+    "ast_hash": "40339d14054e6a8f1f017cc4b77ca3cb",
+    "semantic_hash": "40339d14054e6a8f1f017cc4b77ca3cb"
+  },
+  "docs/ARCHITECTURE_AND_DATA_MODEL.md": {
+    "mtime": 1798789910.8869348,
+    "seen": 1798790105.092649,
+    "ast_hash": "e97ff419e892554c448deb52f1fc995d",
+    "semantic_hash": "e97ff419e892554c448deb52f1fc995d"
+  },
+  "docs/BOUNDARIES_AND_COMPLIANCE.md": {
+    "mtime": 1798789910.8790114,
+    "seen": 1798790105.09265,
+    "ast_hash": "bbbdba5005301dd5fb6311ffb8d85b06",
+    "semantic_hash": "bbbdba5005301dd5fb6311ffb8d85b06"
+  },
+  "docs/DEPLOYMENT_AND_HANDOVER.md": {
+    "mtime": 1798789910.899649,
+    "seen": 1798790105.092652,
+    "ast_hash": "71d3bfa66900d7fb37a82ba646004447",
+    "semantic_hash": "71d3bfa66900d7fb37a82ba646004447"
+  },
+  "docs/PROJECT_SPEC.md": {
+    "mtime": 1798789910.871509,
+    "seen": 1798790105.092653,
+    "ast_hash": "3f9dc92ebd03d0e97783c7f497fc2c85",
+    "semantic_hash": "3f9dc92ebd03d0e97783c7f497fc2c85"
+  }
+}
